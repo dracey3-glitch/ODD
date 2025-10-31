@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Options Dashboard - Home{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Header -->
+        <div class="text-center mb-5">
+            <h1 class="display-4 mb-3">
+                <i class="fas fa-chart-line text-primary"></i>
+                Options Dashboard
+            </h1>
+            <p class="lead text-muted">
+                Advanced options data analysis platform with real-time market insights
+            </p>
+        </div>
+
+        <!-- Main Action Cards -->
+        <div class="row g-4 mb-5">
+            <!-- View Data Card -->
+            <div class="col-md-6">
+                <div class="card h-100 border-primary">
+                    <div class="card-body text-center">
+                        <div class="mb-4">
+                            <i class="fas fa-database fa-3x text-primary"></i>
+                        </div>
+                        <h4 class="card-title">View Data</h4>
+                        <p class="card-text">
+                            Access comprehensive options data with advanced filtering and analysis tools.
+                            View strike prices, expiry dates, and market metrics.
+                        </p>
+                        <div class="mt-auto">
+                            <a href="{{ url_for('view_data') }}" class="btn btn-primary btn-lg">
+                                <i class="fas fa-eye"></i> View Data
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bot Card -->
+            <div class="col-md-6">
+                <div class="card h-100 border-secondary">
+                    <div class="card-body text-center">
+                        <div class="mb-4">
+                            <i class="fas fa-robot fa-3x text-secondary"></i>
+                        </div>
+                        <h4 class="card-title">Bot</h4>
+                        <p class="card-text">
+                            Automated trading and analysis bot. This feature is part of the main project
+                            and will be integrated later.
+                        </p>
+                        <div class="mt-auto">
+                            <a href="{{ url_for('bot') }}" class="btn btn-outline-secondary btn-lg" disabled>
+                                <i class="fas fa-robot"></i> Coming Soon
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h3 class="text-center mb-4">Features</h3>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <i class="fas fa-exchange-alt fa-2x text-info mb-3"></i>
+                            <h5>Multiple Exchanges</h5>
+                            <p class="text-muted">Support for Bybit and other major exchanges</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <i class="fas fa-filter fa-2x text-success mb-3"></i>
+                            <h5>Advanced Filtering</h5>
+                            <p class="text-muted">Filter by strike prices, expiry dates, and option types</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <i class="fas fa-sync-alt fa-2x text-warning mb-3"></i>
+                            <h5>Real-time Data</h5>
+                            <p class="text-muted">Live market data with automatic refresh capabilities</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Status -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-heartbeat"></i> System Status
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-3">
+                                <div class="stats-card">
+                                    <div class="text-muted small">Database</div>
+                                    <div class="stats-value" id="dbStatus">
+                                        <i class="fas fa-circle text-warning"></i> Checking...
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stats-card">
+                                    <div class="text-muted small">Total Keys</div>
+                                    <div class="stats-value" id="totalKeys">-</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stats-card">
+                                    <div class="text-muted small">Memory Usage</div>
+                                    <div class="stats-value" id="memoryUsage">-</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stats-card">
+                                    <div class="text-muted small">Redis Version</div>
+                                    <div class="stats-value" id="redisVersion">-</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Error/Success Messages -->
+<div class="error-message"></div>
+<div class="success-message"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Load system status
+    function loadSystemStatus() {
+        $.ajax({
+            url: '/api/health',
+            method: 'GET',
+            success: function(response) {
+                if (response.status === 'healthy') {
+                    $('#dbStatus').html('<i class="fas fa-circle text-success"></i> Healthy');
+                    $('#totalKeys').text(formatNumber(response.keys_count || 0));
+                    $('#memoryUsage').text((response.used_memory_mb || 0) + ' MB');
+                    $('#redisVersion').text(response.redis_version || 'Unknown');
+                } else {
+                    $('#dbStatus').html('<i class="fas fa-circle text-danger"></i> Unhealthy');
+                    $('#totalKeys').text('Error');
+                    $('#memoryUsage').text('Error');
+                    $('#redisVersion').text('Error');
+                }
+            },
+            error: function() {
+                $('#dbStatus').html('<i class="fas fa-circle text-danger"></i> Disconnected');
+                $('#totalKeys').text('Error');
+                $('#memoryUsage').text('Error');
+                $('#redisVersion').text('Error');
+            }
+        });
+    }
+
+    // Load status on page load and refresh every 30 seconds
+    loadSystemStatus();
+    setInterval(loadSystemStatus, 30000);
+});
+</script>
+{% endblock %}

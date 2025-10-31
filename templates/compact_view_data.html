@@ -1,0 +1,1615 @@
+{% extends "base.html" %}
+
+{% block title %}Options Dashboard - Compact View{% endblock %}
+
+{% block extra_css %}
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<style>
+    :root {
+        --gradient-primary: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        --gradient-success: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        --gradient-warning: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        --gradient-info: linear-gradient(135deg, #2563eb 0%, #60a5fa 100%);
+        --shadow-light: 0 2px 8px 0 rgba(31, 38, 135, 0.2);
+        --glass-bg: rgba(255, 255, 255, 0.08);
+        --glass-border: rgba(255, 255, 255, 0.15);
+    }
+
+    body {
+        background: #000000;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        font-size: 0.85rem;
+        overflow-x: hidden;
+        color: white;
+    }
+
+    .compact-container {
+        padding: 0.3rem;
+        max-height: 100vh;
+        overflow: hidden;
+    }
+
+    .header-compact {
+        background: var(--gradient-primary);
+        padding: 0.5rem;
+        border-radius: 8px;
+        margin-bottom: 0.3rem;
+        color: white;
+        text-align: center;
+    }
+
+    .header-compact h2 {
+        margin: 0 0 0.3rem 0;
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+
+    .header-selectors {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-top: 0.3rem;
+    }
+
+    .selector-group {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .selector-label {
+        font-size: 0.8rem;
+        opacity: 0.9;
+        font-weight: 600;
+    }
+
+    .header-buttons {
+        display: flex;
+        gap: 0.3rem;
+    }
+
+    .header-btn {
+        padding: 0.3rem 0.8rem;
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 6px;
+        color: white;
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .header-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: translateY(-1px);
+    }
+
+    .header-btn.selected {
+        background: rgba(255, 255, 255, 0.9);
+        color: #1e3a8a;
+        border-color: rgba(255, 255, 255, 0.9);
+    }
+
+    .range-inputs {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .range-label {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.9);
+        font-weight: 500;
+    }
+
+    .range-input {
+        width: 80px;
+        padding: 0.3rem 0.5rem;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 4px;
+        color: white;
+        font-size: 0.75rem;
+        text-align: center;
+    }
+
+    .range-input:focus {
+        outline: none;
+        border-color: #3b82f6;
+        background: rgba(255, 255, 255, 0.15);
+    }
+
+    .range-input::placeholder {
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .range-select {
+        min-width: 120px;
+        padding: 0.3rem 0.5rem;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 4px;
+        color: white;
+        font-size: 0.75rem;
+    }
+
+    .range-select:focus {
+        outline: none;
+        border-color: #3b82f6;
+        background: rgba(255, 255, 255, 0.15);
+    }
+
+    .range-select option {
+        background: #1a1a1a;
+        color: white;
+    }
+
+    .apply-range-btn, .clear-range-btn {
+        padding: 0.3rem 0.6rem;
+        font-size: 0.7rem;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+
+    .apply-range-btn {
+        background: #10b981;
+        color: white;
+    }
+
+    .apply-range-btn:hover {
+        background: #059669;
+    }
+
+    .clear-range-btn {
+        background: #ef4444;
+        color: white;
+    }
+
+    .clear-range-btn:hover {
+        background: #dc2626;
+    }
+
+
+    .main-grid {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        gap: 0.3rem;
+        height: calc(100vh - 80px);
+    }
+
+    .controls-panel {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        border-radius: 10px;
+        padding: 0.6rem;
+        border: 1px solid var(--glass-border);
+        overflow-y: auto;
+        max-height: 100%;
+    }
+
+    .data-panel {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        border-radius: 10px;
+        padding: 0.6rem;
+        border: 1px solid var(--glass-border);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .control-section {
+        margin-bottom: 0.6rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        position: relative;
+    }
+
+
+
+    .control-section:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+
+    .section-title {
+        color: white;
+        font-size: 0.8rem;
+        font-weight: 700;
+        margin-bottom: 0.3rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .selection-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.4rem;
+    }
+
+    .selection-item {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        padding: 0.5rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        color: white;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .selection-item:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateY(-1px);
+    }
+
+    .selection-item.selected {
+        background: var(--gradient-info);
+        border-color: #4facfe;
+    }
+
+    .price-display {
+        background: var(--gradient-success);
+        padding: 0.4rem;
+        border-radius: 6px;
+        text-align: center;
+        color: white;
+        margin-bottom: 0.5rem;
+    }
+
+    .price-value {
+        font-size: 0.9rem;
+        font-weight: 700;
+    }
+
+    .strikes-container {
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        padding: 0.5rem;
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    .strikes-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+        gap: 0.2rem;
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+
+
+    .strike-item {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid transparent;
+        border-radius: 6px;
+        padding: 0.4rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        color: white;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .strike-item:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .strike-item.selected {
+        background: var(--gradient-info);
+        border-color: #4facfe;
+    }
+
+    .strike-item.itm {
+        border-left: 3px solid #38ef7d;
+    }
+
+    .strike-item.atm {
+        border-left: 3px solid #4facfe;
+        font-weight: 800;
+    }
+
+    .strike-item.otm {
+        border-left: 3px solid #f5576c;
+    }
+
+    .expiry-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+        gap: 0.2rem;
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+
+
+    .expiry-item {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid transparent;
+        border-radius: 6px;
+        padding: 0.4rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        color: white;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .expiry-item:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .expiry-item.selected {
+        background: var(--gradient-warning);
+        border-color: #f5576c;
+    }
+
+    .control-buttons {
+        display: flex;
+        gap: 0.3rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .btn-compact {
+        flex: 1;
+        padding: 0.3rem 0.5rem;
+        font-size: 0.7rem;
+        border-radius: 6px;
+        border: none;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-compact:hover {
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    .load-button {
+        width: 100%;
+        padding: 0.8rem;
+        background: var(--gradient-primary);
+        border: none;
+        border-radius: 8px;
+        color: white;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        margin-top: 1rem;
+    }
+
+    .load-button:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-light);
+    }
+
+    .load-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .option-type-switch {
+        margin: 0.5rem 0;
+    }
+
+    .switch-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 0.3rem;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 0.3rem;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .switch-btn {
+        padding: 0.5rem 0.3rem;
+        border: none;
+        border-radius: 6px;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.3rem;
+    }
+
+    .switch-btn:hover {
+        color: white;
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .switch-btn.active {
+        background: var(--gradient-info);
+        color: white;
+        box-shadow: 0 2px 8px rgba(79, 172, 254, 0.3);
+    }
+
+    .switch-btn i {
+        font-size: 0.7rem;
+    }
+
+    .stats-compact {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 0.3rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-compact {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 0.3rem;
+        border-radius: 6px;
+        text-align: center;
+        color: white;
+    }
+
+    .stat-label {
+        font-size: 0.6rem;
+        opacity: 0.8;
+        margin-bottom: 0.1rem;
+    }
+
+    .stat-value {
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .table-compact {
+        flex: 1;
+        overflow: hidden;
+        background: #0f172a;
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid #1e293b;
+    }
+
+    .table-compact table {
+        width: 100%;
+        margin: 0;
+        font-size: 0.75rem;
+        color: #e2e8f0;
+    }
+
+    .table-compact thead th {
+        background: #1e293b;
+        color: #f1f5f9;
+        padding: 0.5rem 0.3rem;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        border: none;
+        border-bottom: 1px solid #334155;
+    }
+
+    .table-compact tbody {
+        display: block;
+        height: calc(100vh - 220px);
+        overflow-y: auto;
+    }
+
+    .table-compact thead,
+    .table-compact tbody tr {
+        display: table;
+        width: 100%;
+        table-layout: fixed;
+    }
+
+    .table-compact tbody td {
+        padding: 0.3rem;
+        border-bottom: 1px solid #334155;
+        font-size: 0.7rem;
+        color: #cbd5e1;
+        background-color: #0f172a;
+    }
+
+    .table-compact tbody tr:hover {
+        background-color: #1e293b !important;
+    }
+
+    .table-compact tbody tr:hover td {
+        background-color: #1e293b !important;
+    }
+
+    .call-column {
+        background-color: rgba(16, 185, 129, 0.15) !important;
+        border-left: 2px solid #10b981;
+        color: #d1fae5 !important;
+    }
+
+    .put-column {
+        background-color: rgba(239, 68, 68, 0.15) !important;
+        border-left: 2px solid #ef4444;
+        color: #fee2e2 !important;
+    }
+
+    .strike-column {
+        background-color: rgba(59, 130, 246, 0.15) !important;
+        border-left: 2px solid #3b82f6;
+        font-weight: 700;
+        color: #dbeafe !important;
+    }
+
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+
+    .loading-content {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        padding: 2rem;
+        border-radius: 15px;
+        text-align: center;
+        color: white;
+    }
+
+    .message-toast {
+        position: fixed;
+        top: 1rem;
+        right: 1rem;
+        padding: 0.8rem 1.5rem;
+        border-radius: 8px;
+        color: white;
+        font-weight: 600;
+        z-index: 9999;
+        transform: translateX(400px);
+        transition: transform 0.3s ease;
+    }
+
+    .message-toast.show {
+        transform: translateX(0);
+    }
+
+    .message-success {
+        background: var(--gradient-success);
+    }
+
+    .message-error {
+        background: var(--gradient-warning);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1200px) {
+        .main-grid {
+            grid-template-columns: 250px 1fr;
+        }
+        
+        .stats-compact {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .main-grid {
+            grid-template-columns: 1fr;
+            grid-template-rows: auto 1fr;
+        }
+        
+        .controls-panel {
+            max-height: 200px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="compact-container">
+    <!-- Header -->
+    <div class="header-compact">
+        <h2>📊 Option data dash board <small style="font-size: 0.6rem; opacity: 0.7;">(FRESH v15:40)</small></h2>
+        
+        <!-- Exchange and Asset Selection -->
+        <div class="header-selectors">
+            <div class="selector-group">
+                <span class="selector-label">Exchange:</span>
+                <div class="header-buttons" id="exchangeHeaderButtons">
+                    <!-- Exchange buttons will be loaded here -->
+                </div>
+            </div>
+            <div class="selector-group">
+                <span class="selector-label">Asset:</span>
+                <div class="header-buttons" id="assetHeaderButtons">
+                    <!-- Asset buttons will be loaded here -->
+                </div>
+            </div>
+            <div class="selector-group" id="strikeRangeGroup" style="display: none;">
+                <span class="selector-label">Strike Range:</span>
+                <div class="range-inputs">
+                    <span class="range-label">Start</span>
+                    <select id="strikeStart" class="range-select">
+                        <option value="">Select Start Strike</option>
+                    </select>
+                    <span class="range-label">End</span>
+                    <select id="strikeEnd" class="range-select">
+                        <option value="">Select End Strike</option>
+                    </select>
+                    <button class="apply-range-btn" onclick="applyStrikeRange()">Apply Range</button>
+                    <button class="clear-range-btn" onclick="clearStrikeRange()">Clear</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Grid Layout -->
+    <div class="main-grid">
+        <!-- Left Panel - Controls -->
+        <div class="controls-panel">
+            <!-- Current Price Display -->
+            <div class="price-display" id="priceDisplay" style="display: none;">
+                <div style="font-size: 0.8rem; opacity: 0.9;">Current Price</div>
+                <div class="price-value" id="currentPrice">Loading...</div>
+            </div>
+
+            <!-- Strike Prices -->
+            <div class="control-section" id="strikesSection">
+                <div class="section-title">🎯 All Strike Prices</div>
+                <div class="control-buttons">
+                    <button class="btn-compact" onclick="selectAllStrikes()">All</button>
+                    <button class="btn-compact" onclick="selectNoneStrikes()">None</button>
+                    <button class="btn-compact" onclick="selectDefaultStrikes()">Best</button>
+                </div>
+                <div class="strikes-container">
+                    <div class="strikes-grid" id="strikesGrid">
+                        <!-- Strikes loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Option Type Selection -->
+            <div class="control-section">
+                <div class="section-title">📊 Option Type</div>
+                <div class="option-type-switch">
+                    <div class="switch-container">
+                        <button class="switch-btn active" data-type="both" onclick="selectOptionType('both')">
+                            <i class="fas fa-arrows-alt-h"></i> Both
+                        </button>
+                        <button class="switch-btn" data-type="call" onclick="selectOptionType('call')">
+                            <i class="fas fa-arrow-up"></i> Calls
+                        </button>
+                        <button class="switch-btn" data-type="put" onclick="selectOptionType('put')">
+                            <i class="fas fa-arrow-down"></i> Puts
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Expiry Dates -->
+            <div class="control-section" id="expiriesSection">
+                <div class="section-title">📅 Expiry Dates</div>
+                <div class="control-buttons">
+                    <button class="btn-compact" onclick="selectAllExpiries()">All</button>
+                    <button class="btn-compact" onclick="selectNoneExpiries()">None</button>
+                    <button class="btn-compact" onclick="selectDefaultExpiries()">Default</button>
+                </div>
+                <div class="expiry-grid" id="expiryGrid">
+                    <!-- Expiries loaded here -->
+                </div>
+            </div>
+
+            <!-- Load Button (Hidden - Auto-loading enabled) -->
+            <button class="load-button" onclick="loadOptionsData()" id="loadDataBtn" disabled style="display: none;">
+                <i class="fas fa-rocket"></i> Load Data
+            </button>
+        </div>
+
+        <!-- Right Panel - Data Display -->
+        <div class="data-panel" id="dataPanel">
+            <!-- Stats Row with Auto-Refresh Button -->
+            <div class="stats-compact" id="statsRow" style="display: none;">
+                <div class="stat-compact">
+                    <div class="stat-label">Price</div>
+                    <div class="stat-value" id="statPrice">-</div>
+                </div>
+                <div class="stat-compact">
+                    <div class="stat-label">Records</div>
+                    <div class="stat-value" id="statRecords">-</div>
+                </div>
+                <div class="stat-compact">
+                    <div class="stat-label">Strikes</div>
+                    <div class="stat-value" id="statStrikes">-</div>
+                </div>
+                <div class="stat-compact">
+                    <div class="stat-label">Expiries</div>
+                    <div class="stat-value" id="statExpiries">-</div>
+                </div>
+                <div class="stat-compact">
+                    <div class="stat-label">Asset</div>
+                    <div class="stat-value" id="statAsset">-</div>
+                </div>
+                <div class="stat-compact">
+                    <div class="stat-label">Updated</div>
+                    <div class="stat-value" id="statUpdated">-</div>
+                </div>
+            </div>
+
+            <!-- Auto-Refresh Control -->
+            <div style="text-align: center; margin-bottom: 0.5rem; display: none;" id="autoRefreshControl">
+                <button id="autoRefreshBtn" class="btn-compact btn-success" onclick="toggleAutoRefresh()" style="padding: 0.5rem 1rem; font-size: 0.8rem; background: #10b981; border-radius: 6px;">
+                    <i class="fas fa-sync"></i> Auto-Refresh ON (5s)
+                </button>
+            </div>
+
+            <!-- Data Table -->
+            <div class="table-compact" id="tableContainer" style="display: none;">
+                <table class="table">
+                    <thead id="tableHeader">
+                        <!-- Dynamic headers will be inserted here -->
+                    </thead>
+                    <tbody id="dataTableBody">
+                        <!-- Data rows will be added here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Welcome Message -->
+            <div class="text-center" id="welcomeMessage" style="color: #e2e8f0; padding: 3rem; background: #0f172a; border-radius: 10px; border: 1px solid #1e293b;">
+                <h3 style="color: #f1f5f9;">Welcome to Option Data Dashboard</h3>
+                <p style="color: #cbd5e1;">Select an exchange and asset to get started</p>
+                <i class="fas fa-chart-line" style="font-size: 3rem; opacity: 0.3; margin-top: 2rem; color: #475569;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-content">
+        <div class="spinner-border text-light mb-3" style="width: 3rem; height: 3rem;"></div>
+        <div>Loading options data...</div>
+    </div>
+</div>
+
+<!-- Message Toast -->
+<div class="message-toast" id="messageToast"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Cache buster: 2025-10-27-15:40-FRESH
+console.log('Loading ULTRA FRESH JavaScript - Cache buster: 2025-10-27-15:40-FRESH');
+window.CACHE_BUSTER = '2025-10-27-15:40-FRESH';
+</script>
+<script>
+// Global variables
+let selectedExchange = '';
+let selectedAsset = '';
+let selectedStrikes = [];
+let selectedExpiries = [];
+let selectedOptionType = 'both'; // 'call', 'put', or 'both'
+let currentPrice = 0;
+
+// Auto-refresh variables
+let autoRefreshInterval = null;
+let autoRefreshEnabled = true;
+let lastRefreshTime = null;
+
+// Strike range variables
+let strikeRangeFrom = null;
+let strikeRangeTo = null;
+let allAvailableStrikes = [];
+let currentRangeInfo = null;
+
+
+
+
+$(document).ready(function() {
+    loadExchanges();
+});
+
+
+// Auto-refresh functions
+function startAutoRefresh() {
+    if (autoRefreshInterval) {
+        clearInterval(autoRefreshInterval);
+    }
+    
+    autoRefreshInterval = setInterval(() => {
+        if (autoRefreshEnabled && selectedStrikes.length > 0 && selectedExpiries.length > 0) {
+            console.log('Auto-refreshing data...');
+            refreshCurrentData();
+        }
+    }, 5000); // 5 seconds
+    
+    console.log('Auto-refresh started (5 seconds interval)');
+}
+
+function stopAutoRefresh() {
+    if (autoRefreshInterval) {
+        clearInterval(autoRefreshInterval);
+        autoRefreshInterval = null;
+    }
+    console.log('Auto-refresh stopped');
+}
+
+function toggleAutoRefresh() {
+    autoRefreshEnabled = !autoRefreshEnabled;
+    updateAutoRefreshButton();
+    
+    if (autoRefreshEnabled) {
+        showMessage('Auto-refresh enabled (5 seconds)', 'success');
+        if (!autoRefreshInterval) {
+            startAutoRefresh();
+        }
+    } else {
+        showMessage('Auto-refresh disabled', 'success');
+    }
+}
+
+function refreshCurrentData() {
+    if (selectedExchange && selectedAsset && selectedStrikes.length > 0 && selectedExpiries.length > 0) {
+        // Update current price
+        $.ajax({
+            url: `/api/current-price/${selectedExchange}/${selectedAsset}`,
+            method: 'GET',
+            success: function(response) {
+                if (response.current_price) {
+                    currentPrice = response.current_price;
+                    $('#currentPrice').text(formatCurrency(currentPrice));
+                    $('#statPrice').text(formatCurrency(currentPrice));
+                }
+            }
+        });
+        
+        // Refresh options data without showing loading overlay
+        const requestData = {
+            strike_prices: selectedStrikes,
+            expiry_dates: selectedExpiries,
+            option_type: selectedOptionType
+        };
+        
+        $.ajax({
+            url: `/api/data/${selectedExchange}/${selectedAsset}`,
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(requestData),
+            success: function(response) {
+                displayData(response);
+                lastRefreshTime = new Date();
+                updateLastRefreshTime();
+            },
+            error: function() {
+                console.log('Auto-refresh failed - will retry in 5 seconds');
+            }
+        });
+    }
+}
+
+function updateLastRefreshTime() {
+    if (lastRefreshTime) {
+        $('#statUpdated').text(lastRefreshTime.toLocaleTimeString());
+    }
+}
+
+function updateAutoRefreshButton() {
+    const button = $('#autoRefreshBtn');
+    if (autoRefreshEnabled) {
+        button.removeClass('btn-danger').addClass('btn-success');
+        button.html('<i class="fas fa-sync"></i> Auto-Refresh ON');
+    } else {
+        button.removeClass('btn-success').addClass('btn-danger');
+        button.html('<i class="fas fa-pause"></i> Auto-Refresh OFF');
+    }
+}
+
+// Utility functions
+function showLoading() {
+    $('#loadingOverlay').show();
+}
+
+function hideLoading() {
+    $('#loadingOverlay').hide();
+}
+
+function showMessage(message, type = 'success') {
+    // Notifications disabled - do nothing
+    return;
+}
+
+function formatCurrency(value) {
+    if (!value || value === 0) return '-';
+    return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
+    }).format(value);
+}
+
+function formatNumber(value) {
+    if (!value) return '-';
+    return new Intl.NumberFormat('en-US').format(value);
+}
+
+function formatPercentage(value) {
+    if (!value) return '-';
+    return value.toFixed(2) + '%';
+}
+
+// Load exchanges
+function loadExchanges() {
+    showLoading();
+    
+    $.ajax({
+        url: '/api/exchanges',
+        method: 'GET',
+        success: function(response) {
+            hideLoading();
+            const buttons = $('#exchangeHeaderButtons');
+            buttons.empty();
+            
+            response.exchanges.forEach(function(exchange) {
+                if (exchange.available) {
+                    const button = $(`
+                        <button class="header-btn" onclick="selectExchange('${exchange.id}')">
+                            ${exchange.name}
+                        </button>
+                    `);
+                    buttons.append(button);
+                }
+            });
+        },
+        error: function() {
+            hideLoading();
+            showMessage('Failed to load exchanges', 'error');
+        }
+    });
+}
+
+// Select exchange
+function selectExchange(exchange) {
+    selectedExchange = exchange;
+    $('#exchangeHeaderButtons .header-btn').removeClass('selected');
+    $(`#exchangeHeaderButtons .header-btn:contains('${exchange}')`).addClass('selected');
+    loadAssets();
+}
+
+// Load assets
+function loadAssets() {
+    showLoading();
+    
+    $.ajax({
+        url: `/api/assets/${selectedExchange}`,
+        method: 'GET',
+        success: function(response) {
+            hideLoading();
+            const buttons = $('#assetHeaderButtons');
+            buttons.empty();
+            
+            response.assets.forEach(function(asset) {
+                const button = $(`
+                    <button class="header-btn" onclick="selectAsset('${asset}')">
+                        ${asset}
+                    </button>
+                `);
+                buttons.append(button);
+            });
+        },
+        error: function() {
+            hideLoading();
+            showMessage('Failed to load assets', 'error');
+        }
+    });
+}
+
+// Select asset
+function selectAsset(asset) {
+    selectedAsset = asset;
+    $('#assetHeaderButtons .header-btn').removeClass('selected');
+    $(`#assetHeaderButtons .header-btn:contains('${asset}')`).addClass('selected');
+    
+    // Show strike range selector
+    $('#strikeRangeGroup').show();
+    
+    // Clear previous range
+    clearStrikeRange();
+    
+    loadFiltersData();
+}
+
+// Load strikes and expiries
+function loadFiltersData() {
+    showLoading();
+    
+    // Load current price
+    $.ajax({
+        url: `/api/current-price/${selectedExchange}/${selectedAsset}`,
+        method: 'GET',
+        success: function(response) {
+            if (response.current_price) {
+                currentPrice = response.current_price;
+                $('#currentPrice').text(formatCurrency(currentPrice));
+                $('#priceDisplay').show();
+            }
+        }
+    });
+    
+    // Load strikes, expiries, and range info
+    Promise.all([
+        $.ajax({url: `/api/strikes/${selectedExchange}/${selectedAsset}`, method: 'GET'}),
+        $.ajax({url: `/api/expiries/${selectedExchange}/${selectedAsset}`, method: 'GET'}),
+        $.ajax({url: `/api/strikes-range/${selectedExchange}/${selectedAsset}`, method: 'GET'})
+    ]).then(function([strikesResponse, expiriesResponse, rangeResponse]) {
+        hideLoading();
+        loadStrikesDisplay(strikesResponse);
+        loadExpiriesDisplay(expiriesResponse);
+        loadRangeSelectors(rangeResponse);
+        checkFiltersReady();
+    }).catch(function() {
+        hideLoading();
+        showMessage('Failed to load filter data', 'error');
+    });
+}
+
+function loadStrikesDisplay(response) {
+    console.log('DEBUG: loadStrikesDisplay called with response:', response);
+    
+    const allStrikes = response.all_strikes;
+    const defaultStrikes = response.default_strikes;
+    
+    console.log('DEBUG: allStrikes:', allStrikes);
+    console.log('DEBUG: allStrikes length:', allStrikes ? allStrikes.length : 'undefined');
+    
+    if (!allStrikes || allStrikes.length === 0) {
+        console.error('DEBUG: No strikes data received!');
+        return;
+    }
+    
+    // Store all available strikes for range filtering
+    allAvailableStrikes = allStrikes;
+    selectedStrikes = [];  // Start with no strikes selected
+    
+    console.log('DEBUG: Current price:', currentPrice);
+    
+    // TEMPORARILY DISABLE RANGE LOGIC - Show all strikes first
+    const grid = $('#strikesGrid');
+    console.log('DEBUG: Grid element:', grid);
+    console.log('DEBUG: Grid length:', grid.length);
+    
+    grid.empty();
+    
+    // Simple display without range filtering for debugging
+    allStrikes.forEach((strike, index) => {
+        const item = $(`
+            <div class="strike-item" 
+                 onclick="toggleStrike(${strike}, this)" 
+                 data-strike="${strike}">
+                ${formatCurrency(strike)}
+            </div>
+        `);
+        grid.append(item);
+        console.log(`DEBUG: Added simple strike ${index + 1}: ${strike}`);
+    });
+    
+    console.log('DEBUG: Total strikes added:', grid.children().length);
+    
+    // Temporarily disable range logic to debug basic display
+    // displayFilteredStrikes();
+}
+
+function loadExpiriesDisplay(response) {
+    const allExpiries = response.all_expiries;
+    const defaultExpiries = response.default_expiries;
+    
+    selectedExpiries = [];  // Start with no expiries selected
+    
+    const grid = $('#expiryGrid');
+    grid.empty();
+    
+    console.log('DEBUG: Loading expiries display');
+    console.log('All expiries received:', allExpiries);
+    console.log('Total expiries count:', allExpiries.length);
+    console.log('Grid element found:', grid.length);
+    
+    if (!allExpiries || allExpiries.length === 0) {
+        console.error('No expiries data received!');
+        return;
+    }
+    
+    allExpiries.forEach((expiry, index) => {
+        const isSelected = selectedExpiries.includes(expiry);
+        console.log(`Creating expiry item ${index + 1}:`, expiry);
+        
+        const item = $(`
+            <div class="expiry-item ${isSelected ? 'selected' : ''}" 
+                 onclick="toggleExpiry('${expiry}', this)"
+                 data-expiry="${expiry}">
+                ${expiry}
+            </div>
+        `);
+        grid.append(item);
+        console.log('Appended expiry item:', expiry);
+    });
+    
+    console.log('DEBUG: Finished loading expiries, grid children count:', grid.children().length);
+}
+
+function toggleStrike(strike, element) {
+    const $element = $(element);
+    const index = selectedStrikes.indexOf(strike);
+    
+    if (index > -1) {
+        selectedStrikes.splice(index, 1);
+        $element.removeClass('selected');
+    } else {
+        selectedStrikes.push(strike);
+        $element.addClass('selected');
+    }
+    
+    checkFiltersReady();
+}
+
+function toggleExpiry(expiry, element) {
+    const $element = $(element);
+    const index = selectedExpiries.indexOf(expiry);
+    
+    if (index > -1) {
+        selectedExpiries.splice(index, 1);
+        $element.removeClass('selected');
+    } else {
+        selectedExpiries.push(expiry);
+        $element.addClass('selected');
+    }
+    
+    checkFiltersReady();
+}
+
+function selectOptionType(type) {
+    selectedOptionType = type;
+    
+    // Update button states
+    $('.switch-btn').removeClass('active');
+    $(`.switch-btn[data-type="${type}"]`).addClass('active');
+    
+    // If data is already loaded, refresh to show filtered view
+    if ($('#tableContainer').is(':visible')) {
+        loadOptionsData();
+    }
+    
+    showMessage(`Selected ${type.charAt(0).toUpperCase() + type.slice(1)} options`);
+}
+
+function checkFiltersReady() {
+    const hasStrikes = selectedStrikes.length > 0;
+    const hasExpiries = selectedExpiries.length > 0;
+    $('#loadDataBtn').prop('disabled', !(hasStrikes && hasExpiries));
+    
+    // Auto-load data when selections are ready
+    if (hasStrikes && hasExpiries) {
+        // Add a small delay to prevent rapid-fire requests during multi-selection
+        clearTimeout(window.autoLoadTimer);
+        window.autoLoadTimer = setTimeout(() => {
+            loadOptionsData();
+        }, 500);
+    }
+}
+
+// Load options data
+function loadOptionsData() {
+    if (selectedStrikes.length === 0 || selectedExpiries.length === 0) {
+        showMessage('Please select strike prices and expiry dates', 'error');
+        return;
+    }
+    
+    showLoading();
+    
+    const requestData = {
+        strike_prices: selectedStrikes,
+        expiry_dates: selectedExpiries,
+        option_type: selectedOptionType
+    };
+    
+    $.ajax({
+        url: `/api/data/${selectedExchange}/${selectedAsset}`,
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(requestData),
+        success: function(response) {
+            hideLoading();
+            displayData(response);
+        },
+        error: function() {
+            hideLoading();
+            showMessage('Failed to load options data', 'error');
+        }
+    });
+}
+
+// Display data
+function displayData(response) {
+    $('#welcomeMessage').hide();
+    $('#statsRow').show();
+    $('#tableContainer').show();
+    $('#autoRefreshControl').show();
+    
+    // Update stats
+    $('#statPrice').text(formatCurrency(response.current_price || 0));
+    $('#statRecords').text(formatNumber(response.count || 0));
+    $('#statStrikes').text(formatNumber(selectedStrikes.length));
+    $('#statExpiries').text(formatNumber(selectedExpiries.length));
+    $('#statAsset').text(selectedAsset);
+    $('#statUpdated').text(new Date().toLocaleTimeString());
+    
+    // Generate dynamic table headers based on selected option type
+    generateTableHeaders();
+    
+    // Populate table body
+    const tbody = $('#dataTableBody');
+    tbody.empty();
+    
+    response.data.forEach(function(item) {
+        const row = generateTableRow(item);
+        tbody.append(row);
+    });
+    
+    // Start auto-refresh when data is first loaded
+    if (!autoRefreshInterval) {
+        startAutoRefresh();
+        updateAutoRefreshButton();
+    }
+    
+    // Update last refresh time
+    lastRefreshTime = new Date();
+    
+    showMessage(`Loaded ${response.count} ${selectedOptionType} option combinations!`);
+}
+
+function generateTableHeaders() {
+    const header = $('#tableHeader');
+    header.empty();
+    
+    let headerHtml = `
+        <tr>
+            <th class="strike-column" style="width: 15%;">Strike</th>
+            <th style="width: 15%;">Expiry</th>
+    `;
+    
+    if (selectedOptionType === 'call' || selectedOptionType === 'both') {
+        headerHtml += `
+            <th class="call-column" style="width: 20%;">Call Mark Price</th>
+            <th class="call-column" style="width: 15%;">Call OI</th>
+            <th class="call-column" style="width: 20%;">Call 24H Vol</th>
+        `;
+    }
+    
+    if (selectedOptionType === 'put' || selectedOptionType === 'both') {
+        headerHtml += `
+            <th class="put-column" style="width: 20%;">Put Mark Price</th>
+            <th class="put-column" style="width: 15%;">Put OI</th>
+            <th class="put-column" style="width: 20%;">Put 24H Vol</th>
+        `;
+    }
+    
+    headerHtml += `</tr>`;
+    
+    header.html(headerHtml);
+}
+
+function generateTableRow(item) {
+    let rowHtml = `
+        <tr>
+            <td class="strike-column">${formatCurrency(item.strike_price)}</td>
+            <td>${item.expiry_date}</td>
+    `;
+    
+    if (selectedOptionType === 'call' || selectedOptionType === 'both') {
+        rowHtml += `
+            <td class="call-column">${formatCurrency(item.call_mark_price)}</td>
+            <td class="call-column">${formatNumber(item.call_open_interest)}</td>
+            <td class="call-column">${formatNumber(item.call_volume)}</td>
+        `;
+    }
+    
+    if (selectedOptionType === 'put' || selectedOptionType === 'both') {
+        rowHtml += `
+            <td class="put-column">${formatCurrency(item.put_mark_price)}</td>
+            <td class="put-column">${formatNumber(item.put_open_interest)}</td>
+            <td class="put-column">${formatNumber(item.put_volume)}</td>
+        `;
+    }
+    
+    rowHtml += `</tr>`;
+    
+    return $(rowHtml);
+}
+
+
+// Bulk selection functions
+function selectAllStrikes() {
+    selectedStrikes = [];
+    $('#strikesGrid .strike-item').each(function() {
+        const strike = parseFloat($(this).data('strike'));
+        selectedStrikes.push(strike);
+        $(this).addClass('selected');
+    });
+    checkFiltersReady();
+}
+
+function selectNoneStrikes() {
+    selectedStrikes = [];
+    $('#strikesGrid .strike-item').removeClass('selected');
+    checkFiltersReady();
+}
+
+function selectDefaultStrikes() {
+    selectedStrikes = [];
+    $('#strikesGrid .strike-item').removeClass('selected');
+    
+    // Since we're only showing essential strikes, select all ITM, ATM, and OTM
+    $('#strikesGrid .strike-item.itm').each(function() {
+        const strike = parseFloat($(this).data('strike'));
+        selectedStrikes.push(strike);
+        $(this).addClass('selected');
+    });
+    
+    $('#strikesGrid .strike-item.atm').each(function() {
+        const strike = parseFloat($(this).data('strike'));
+        selectedStrikes.push(strike);
+        $(this).addClass('selected');
+    });
+    
+    $('#strikesGrid .strike-item.otm').each(function() {
+        const strike = parseFloat($(this).data('strike'));
+        selectedStrikes.push(strike);
+        $(this).addClass('selected');
+    });
+    
+    checkFiltersReady();
+    showMessage(`Selected ${selectedStrikes.length} essential strikes (ITM + ATM + OTM)`);
+}
+
+function selectAllExpiries() {
+    selectedExpiries = [];
+    $('#expiryGrid .expiry-item').each(function() {
+        const expiry = $(this).data('expiry');
+        selectedExpiries.push(expiry);
+        $(this).addClass('selected');
+    });
+    checkFiltersReady();
+}
+
+function selectNoneExpiries() {
+    selectedExpiries = [];
+    $('#expiryGrid .expiry-item').removeClass('selected');
+    checkFiltersReady();
+}
+
+function selectDefaultExpiries() {
+    selectedExpiries = [];
+    $('#expiryGrid .expiry-item').removeClass('selected');
+    
+    $('#expiryGrid .expiry-item').slice(0, 5).each(function() {
+        const expiry = $(this).data('expiry');
+        selectedExpiries.push(expiry);
+        $(this).addClass('selected');
+    });
+    
+    checkFiltersReady();
+}
+
+function loadRangeSelectors(rangeData) {
+    console.log('Loading range selectors with data:', rangeData);
+    currentRangeInfo = rangeData;
+    
+    if (rangeData.error) {
+        console.error('Range data error:', rangeData.error);
+        return;
+    }
+    
+    const startSelect = $('#strikeStart');
+    const endSelect = $('#strikeEnd');
+    
+    // Clear existing options
+    startSelect.empty().append('<option value="">Select Start Strike</option>');
+    endSelect.empty().append('<option value="">Select End Strike</option>');
+    
+    // Populate OTM strikes for "Start" (sorted from ATM outward)
+    if (rangeData.otm_strikes && rangeData.otm_strikes.length > 0) {
+        rangeData.otm_strikes.forEach((strike, index) => {
+            const label = `${formatCurrency(strike)} (${index + 1}${getOrdinalSuffix(index + 1)} OTM)`;
+            startSelect.append(`<option value="${strike}">${label}</option>`);
+        });
+    }
+    
+    // Add ATM option to both
+    if (rangeData.atm_strike) {
+        const atmLabel = `${formatCurrency(rangeData.atm_strike)} (ATM)`;
+        startSelect.append(`<option value="${rangeData.atm_strike}">${atmLabel}</option>`);
+        endSelect.append(`<option value="${rangeData.atm_strike}">${atmLabel}</option>`);
+    }
+    
+    // Populate ITM strikes for "End" (sorted from ATM inward)
+    if (rangeData.itm_strikes && rangeData.itm_strikes.length > 0) {
+        rangeData.itm_strikes.forEach((strike, index) => {
+            const label = `${formatCurrency(strike)} (${index + 1}${getOrdinalSuffix(index + 1)} ITM)`;
+            endSelect.append(`<option value="${strike}">${label}</option>`);
+        });
+    }
+    
+    // Set default values: 5th OTM to 5th ITM
+    if (rangeData.default_range) {
+        startSelect.val(rangeData.default_range.start);
+        endSelect.val(rangeData.default_range.end);
+        
+        // Automatically apply the default range
+        applyStrikeRange();
+    }
+}
+
+function getOrdinalSuffix(num) {
+    const j = num % 10,
+          k = num % 100;
+    if (j == 1 && k != 11) return "st";
+    if (j == 2 && k != 12) return "nd";  
+    if (j == 3 && k != 13) return "rd";
+    return "th";
+}
+
+// Strike range functions
+function applyStrikeRange() {
+    const startValue = parseFloat($('#strikeStart').val());
+    const endValue = parseFloat($('#strikeEnd').val());
+    
+    if (isNaN(startValue) || isNaN(endValue)) {
+        showMessage('Please select both start and end strikes', 'error');
+        return;
+    }
+    
+    if (startValue <= endValue) {
+        showMessage('Start strike must be higher than End strike', 'error');
+        return;
+    }
+    
+    strikeRangeFrom = startValue;  // Higher price (Start)
+    strikeRangeTo = endValue;      // Lower price (End)
+    
+    // Filter strikes within the selected range and populate checkboxes
+    if (currentRangeInfo && currentRangeInfo.all_strikes) {
+        const rangeStrikes = currentRangeInfo.all_strikes.filter(strike => 
+            strike <= strikeRangeFrom && strike >= strikeRangeTo
+        );
+        
+        // Auto-populate strikes list with checkboxes
+        populateStrikesFromRange(rangeStrikes);
+        
+        showMessage(`Applied range: ${formatCurrency(strikeRangeTo)} to ${formatCurrency(strikeRangeFrom)} (${rangeStrikes.length} strikes)`, 'success');
+    }
+}
+
+function populateStrikesFromRange(rangeStrikes) {
+    console.log('Populating strikes from range:', rangeStrikes);
+    
+    // Clear existing strikes display and selections
+    selectedStrikes = [];
+    $('#strikesGrid').empty();
+    
+    // Sort strikes
+    rangeStrikes.sort((a, b) => a - b);
+    
+    const grid = $('#strikesGrid');
+    const currentPrice = currentRangeInfo ? currentRangeInfo.current_price : 0;
+    const atmStrike = currentRangeInfo ? currentRangeInfo.atm_strike : rangeStrikes[0];
+    
+    rangeStrikes.forEach((strike) => {
+        let strikeType = 'otm';
+        if (strike < atmStrike) strikeType = 'itm';
+        else if (strike === atmStrike) strikeType = 'atm';
+        
+        const item = $(`
+            <div class="strike-item ${strikeType}" 
+                 onclick="toggleStrike(${strike}, this)" 
+                 data-strike="${strike}">
+                ${formatCurrency(strike)}
+            </div>
+        `);
+        grid.append(item);
+    });
+    
+    // Auto-select all strikes in the range
+    rangeStrikes.forEach(strike => {
+        selectedStrikes.push(strike);
+        $(`.strike-item[data-strike="${strike}"]`).addClass('selected');
+    });
+    
+    checkFiltersReady();
+}
+
+function clearStrikeRange() {
+    strikeRangeFrom = null;
+    strikeRangeTo = null;
+    $('#strikeStart').val('');
+    $('#strikeEnd').val('');
+    
+    // Clear strikes selection
+    selectedStrikes = [];
+    $('#strikesGrid').empty();
+    
+    checkFiltersReady();
+    showMessage('Strike range cleared', 'info');
+}
+
+function displayFilteredStrikes() {
+    console.log('DEBUG: displayFilteredStrikes called');
+    console.log('DEBUG: allAvailableStrikes:', allAvailableStrikes);
+    console.log('DEBUG: strikeRangeFrom:', strikeRangeFrom, 'strikeRangeTo:', strikeRangeTo);
+    
+    let strikesToShow = allAvailableStrikes;
+    
+    // Apply range filter if set (From is higher price, To is lower price)
+    if (strikeRangeFrom !== null && strikeRangeTo !== null) {
+        strikesToShow = allAvailableStrikes.filter(strike => 
+            strike <= strikeRangeFrom && strike >= strikeRangeTo
+        );
+        console.log('DEBUG: Applied range filter, strikesToShow:', strikesToShow);
+        console.log('DEBUG: Range filter - From(higher):', strikeRangeFrom, 'To(lower):', strikeRangeTo);
+    }
+    
+    console.log('DEBUG: Final strikesToShow length:', strikesToShow.length);
+    
+    selectedStrikes = [];  // Clear selections when changing range
+    
+    // Find ATM strike within the filtered range
+    if (strikesToShow.length === 0) {
+        console.error('DEBUG: No strikes to show!');
+        return;
+    }
+    
+    const atmStrike = strikesToShow.reduce((prev, curr) => 
+        Math.abs(curr - currentPrice) < Math.abs(prev - currentPrice) ? curr : prev
+    );
+    
+    console.log('DEBUG: ATM strike:', atmStrike, 'Current price:', currentPrice);
+    
+    const grid = $('#strikesGrid');
+    grid.empty();
+    console.log('DEBUG: Grid element found:', grid.length);
+    
+    strikesToShow.forEach((strike, index) => {
+        const isSelected = selectedStrikes.includes(strike);
+        
+        let strikeType = 'otm';
+        if (strike < atmStrike) strikeType = 'itm';
+        else if (strike === atmStrike) strikeType = 'atm';
+        
+        const item = $(`
+            <div class="strike-item ${strikeType} ${isSelected ? 'selected' : ''}" 
+                 onclick="toggleStrike(${strike}, this)" 
+                 data-strike="${strike}">
+                ${formatCurrency(strike)}
+            </div>
+        `);
+        grid.append(item);
+        console.log(`DEBUG: Added strike ${index + 1}: ${strike}`);
+    });
+    
+    console.log('DEBUG: Finished adding strikes, grid children:', grid.children().length);
+}
+</script>
+{% endblock %}
