@@ -38,6 +38,8 @@
         margin-bottom: 0.3rem;
         color: white;
         text-align: center;
+        position: relative;
+        z-index: 10001;
     }
 
     .header-compact h2 {
@@ -175,6 +177,280 @@
 
     .clear-range-btn:hover {
         background: #dc2626;
+    }
+
+    /* Modern Range Selector Styles */
+    .modern-range-selector {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 12px;
+        padding: 1rem;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        position: relative;
+        z-index: 1000;
+    }
+
+    .range-dropdown-container {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .range-dropdown-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.9);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .custom-dropdown {
+        position: relative;
+        min-width: 200px;
+        z-index: 10000;
+    }
+
+    .dropdown-selected {
+        background: rgba(255, 255, 255, 0.1);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(5px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .dropdown-selected:hover {
+        background: rgba(255, 255, 255, 0.15);
+        border-color: rgba(59, 130, 246, 0.5);
+        box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+        transform: translateY(-1px);
+    }
+
+    .dropdown-selected.active {
+        border-color: #3b82f6;
+        background: rgba(59, 130, 246, 0.2);
+    }
+
+    .selected-text {
+        color: white;
+        font-weight: 500;
+        font-size: 0.85rem;
+    }
+
+    .dropdown-arrow {
+        color: rgba(255, 255, 255, 0.7);
+        transition: transform 0.3s ease;
+        font-size: 0.8rem;
+    }
+
+    .dropdown-selected.active .dropdown-arrow {
+        transform: rotate(180deg);
+    }
+
+    .dropdown-options {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: rgba(30, 41, 59, 0.95);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        z-index: 99999;
+        max-height: 250px;
+        overflow-y: auto;
+        margin-top: 0.5rem;
+        display: none;
+    }
+
+    .dropdown-options.show {
+        display: block;
+        animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .dropdown-option {
+        padding: 0.75rem 1rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .dropdown-option:last-child {
+        border-bottom: none;
+    }
+
+    .dropdown-option:hover {
+        background: rgba(59, 130, 246, 0.3);
+        color: white;
+    }
+
+    .dropdown-option.atm {
+        background: rgba(16, 185, 129, 0.2);
+        border-left: 3px solid #10b981;
+        font-weight: 600;
+    }
+
+    .dropdown-option.itm {
+        border-left: 3px solid #38ef7d;
+    }
+
+    .dropdown-option.otm {
+        border-left: 3px solid #f5576c;
+    }
+
+    .strike-value {
+        font-weight: 600;
+        color: white;
+    }
+
+    .premium-value {
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.7);
+        font-weight: 500;
+    }
+
+    .strike-type-badge {
+        font-size: 0.7rem;
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+        font-weight: 600;
+        margin-left: 0.5rem;
+    }
+
+    .strike-type-badge.atm {
+        background: rgba(16, 185, 129, 0.3);
+        color: #10b981;
+    }
+
+    .strike-type-badge.itm {
+        background: rgba(56, 239, 125, 0.3);
+        color: #38ef7d;
+    }
+
+    .strike-type-badge.otm {
+        background: rgba(245, 87, 108, 0.3);
+        color: #f5576c;
+    }
+
+    .range-buttons {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 0.5rem;
+    }
+
+    .apply-range-btn-modern,
+    .clear-range-btn-modern {
+        flex: 1;
+        padding: 0.75rem 1rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .apply-range-btn-modern {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+    }
+
+    .apply-range-btn-modern:hover {
+        background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+    }
+
+    .clear-range-btn-modern {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+    }
+
+    .clear-range-btn-modern:hover {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+    }
+
+    /* Responsive Design */
+    @media (min-width: 768px) {
+        .modern-range-selector {
+            flex-direction: row;
+            align-items: end;
+            gap: 1.5rem;
+        }
+
+        .range-dropdown-container {
+            flex: 1;
+        }
+
+        .range-buttons {
+            flex-direction: column;
+            margin-top: 0;
+            min-width: 120px;
+        }
+
+        .apply-range-btn-modern,
+        .clear-range-btn-modern {
+            flex: none;
+        }
+    }
+
+    @media (max-width: 767px) {
+        .modern-range-selector {
+            padding: 0.75rem;
+        }
+
+        .custom-dropdown {
+            min-width: 100%;
+        }
+
+        .dropdown-selected {
+            padding: 0.6rem 0.8rem;
+        }
+
+        .selected-text {
+            font-size: 0.8rem;
+        }
+
+        .range-buttons {
+            flex-direction: column;
+        }
+
+        .apply-range-btn-modern,
+        .clear-range-btn-modern {
+            padding: 0.6rem;
+            font-size: 0.75rem;
+        }
     }
 
 
@@ -596,6 +872,18 @@
         background: var(--gradient-warning);
     }
 
+    /* Welcome message z-index fix */
+    #welcomeMessage {
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Data panel z-index fix */
+    .data-panel {
+        position: relative;
+        z-index: 1;
+    }
+
     /* Responsive adjustments */
     @media (max-width: 1200px) {
         .main-grid {
@@ -642,17 +930,41 @@
             </div>
             <div class="selector-group" id="strikeRangeGroup" style="display: none;">
                 <span class="selector-label">Strike Range:</span>
-                <div class="range-inputs">
-                    <span class="range-label">Start</span>
-                    <select id="strikeStart" class="range-select">
-                        <option value="">Select Start Strike</option>
-                    </select>
-                    <span class="range-label">End</span>
-                    <select id="strikeEnd" class="range-select">
-                        <option value="">Select End Strike</option>
-                    </select>
-                    <button class="apply-range-btn" onclick="applyStrikeRange()">Apply Range</button>
-                    <button class="clear-range-btn" onclick="clearStrikeRange()">Clear</button>
+                <div class="modern-range-selector">
+                    <div class="range-dropdown-container">
+                        <label class="range-dropdown-label">From Strike</label>
+                        <div class="custom-dropdown" id="fromStrikeDropdown">
+                            <div class="dropdown-selected" onclick="toggleDropdown('fromStrike')">
+                                <span class="selected-text" id="fromStrikeText">Select ATM Strike</span>
+                                <i class="fas fa-chevron-down dropdown-arrow"></i>
+                            </div>
+                            <div class="dropdown-options" id="fromStrikeOptions">
+                                <!-- Options will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="range-dropdown-container">
+                        <label class="range-dropdown-label">To Strike</label>
+                        <div class="custom-dropdown" id="toStrikeDropdown">
+                            <div class="dropdown-selected" onclick="toggleDropdown('toStrike')">
+                                <span class="selected-text" id="toStrikeText">Select Upper Limit</span>
+                                <i class="fas fa-chevron-down dropdown-arrow"></i>
+                            </div>
+                            <div class="dropdown-options" id="toStrikeOptions">
+                                <!-- Options will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="range-buttons">
+                        <button class="apply-range-btn-modern" onclick="applyModernStrikeRange()">
+                            <i class="fas fa-filter"></i> Apply Range
+                        </button>
+                        <button class="clear-range-btn-modern" onclick="clearModernStrikeRange()">
+                            <i class="fas fa-times"></i> Clear
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -816,6 +1128,12 @@ let strikeRangeFrom = null;
 let strikeRangeTo = null;
 let allAvailableStrikes = [];
 let currentRangeInfo = null;
+
+// Modern dropdown variables
+let selectedFromStrike = null;
+let selectedToStrike = null;
+let strikePremiumData = {};
+let openDropdown = null;
 
 
 
@@ -1060,7 +1378,7 @@ function loadFiltersData() {
         hideLoading();
         loadStrikesDisplay(strikesResponse);
         loadExpiriesDisplay(expiriesResponse);
-        loadRangeSelectors(rangeResponse);
+        loadModernRangeSelectors(rangeResponse);
         checkFiltersReady();
     }).catch(function() {
         hideLoading();
@@ -1088,30 +1406,41 @@ function loadStrikesDisplay(response) {
     
     console.log('DEBUG: Current price:', currentPrice);
     
-    // TEMPORARILY DISABLE RANGE LOGIC - Show all strikes first
+    // Show ALL available strikes immediately
     const grid = $('#strikesGrid');
     console.log('DEBUG: Grid element:', grid);
     console.log('DEBUG: Grid length:', grid.length);
     
     grid.empty();
     
-    // Simple display without range filtering for debugging
-    allStrikes.forEach((strike, index) => {
+    // Show ALL strikes, not just default ones
+    let strikesToShow = allStrikes;
+    
+    // Find ATM strike from all strikes
+    const atmStrike = strikesToShow.reduce((prev, curr) => 
+        Math.abs(curr - currentPrice) < Math.abs(prev - currentPrice) ? curr : prev
+    );
+    
+    console.log('DEBUG: Showing ALL strikes:', strikesToShow.length);
+    console.log('DEBUG: Current price:', currentPrice, 'ATM strike:', atmStrike);
+    
+    strikesToShow.forEach((strike) => {
+        let strikeType = 'otm';
+        if (strike < atmStrike) strikeType = 'itm';
+        else if (strike === atmStrike) strikeType = 'atm';
+        
         const item = $(`
-            <div class="strike-item" 
+            <div class="strike-item ${strikeType}" 
                  onclick="toggleStrike(${strike}, this)" 
-                 data-strike="${strike}">
+                 data-strike="${strike}"
+                 title="${formatCurrency(strike)} (${strikeType.toUpperCase()})">
                 ${formatCurrency(strike)}
             </div>
         `);
         grid.append(item);
-        console.log(`DEBUG: Added simple strike ${index + 1}: ${strike}`);
     });
     
-    console.log('DEBUG: Total strikes added:', grid.children().length);
-    
-    // Temporarily disable range logic to debug basic display
-    // displayFilteredStrikes();
+    console.log('DEBUG: Populated ALL strikes:', strikesToShow.length);
 }
 
 function loadExpiriesDisplay(response) {
@@ -1415,52 +1744,73 @@ function selectDefaultExpiries() {
 }
 
 function loadRangeSelectors(rangeData) {
-    console.log('Loading range selectors with data:', rangeData);
+    console.log('DEBUG: Loading range selectors with data:', rangeData);
     currentRangeInfo = rangeData;
     
     if (rangeData.error) {
-        console.error('Range data error:', rangeData.error);
+        console.error('DEBUG: Range data error:', rangeData.error);
         return;
     }
     
     const startSelect = $('#strikeStart');
     const endSelect = $('#strikeEnd');
     
-    // Clear existing options
+    // Clear existing options and set ATM as default placeholder
     startSelect.empty().append('<option value="">Select Start Strike</option>');
     endSelect.empty().append('<option value="">Select End Strike</option>');
     
-    // Populate OTM strikes for "Start" (sorted from ATM outward)
+    // Add optgroup for Out of the Money strikes (for Start dropdown)
     if (rangeData.otm_strikes && rangeData.otm_strikes.length > 0) {
+        const otmGroup = $('<optgroup label="Out of the Money (Higher Prices)"></optgroup>');
         rangeData.otm_strikes.forEach((strike, index) => {
             const label = `${formatCurrency(strike)} (${index + 1}${getOrdinalSuffix(index + 1)} OTM)`;
-            startSelect.append(`<option value="${strike}">${label}</option>`);
+            otmGroup.append(`<option value="${strike}">${label}</option>`);
         });
+        startSelect.append(otmGroup);
+        endSelect.append(otmGroup.clone());
     }
     
-    // Add ATM option to both
+    // Add ATM option to both dropdowns
     if (rangeData.atm_strike) {
-        const atmLabel = `${formatCurrency(rangeData.atm_strike)} (ATM)`;
-        startSelect.append(`<option value="${rangeData.atm_strike}">${atmLabel}</option>`);
-        endSelect.append(`<option value="${rangeData.atm_strike}">${atmLabel}</option>`);
+        const atmLabel = `${formatCurrency(rangeData.atm_strike)} (At the Money)`;
+        const atmGroup = $('<optgroup label="At the Money"></optgroup>');
+        atmGroup.append(`<option value="${rangeData.atm_strike}">${atmLabel}</option>`);
+        startSelect.append(atmGroup);
+        endSelect.append(atmGroup.clone());
     }
     
-    // Populate ITM strikes for "End" (sorted from ATM inward)
+    // Add optgroup for In the Money strikes (for End dropdown) 
     if (rangeData.itm_strikes && rangeData.itm_strikes.length > 0) {
+        const itmGroup = $('<optgroup label="In the Money (Lower Prices)"></optgroup>');
         rangeData.itm_strikes.forEach((strike, index) => {
             const label = `${formatCurrency(strike)} (${index + 1}${getOrdinalSuffix(index + 1)} ITM)`;
-            endSelect.append(`<option value="${strike}">${label}</option>`);
+            itmGroup.append(`<option value="${strike}">${label}</option>`);
         });
+        startSelect.append(itmGroup.clone());
+        endSelect.append(itmGroup);
     }
     
-    // Set default values: 5th OTM to 5th ITM
-    if (rangeData.default_range) {
-        startSelect.val(rangeData.default_range.start);
-        endSelect.val(rangeData.default_range.end);
-        
-        // Automatically apply the default range
-        applyStrikeRange();
+    // Set default range: 3rd OTM to 3rd ITM (wider range)
+    let defaultStartStrike = rangeData.atm_strike;
+    let defaultEndStrike = rangeData.atm_strike;
+    
+    if (rangeData.otm_strikes && rangeData.otm_strikes.length >= 3) {
+        defaultStartStrike = rangeData.otm_strikes[2]; // 3rd OTM (higher price)
     }
+    if (rangeData.itm_strikes && rangeData.itm_strikes.length >= 3) {
+        defaultEndStrike = rangeData.itm_strikes[2]; // 3rd ITM (lower price)
+    }
+    
+    console.log('DEBUG: Setting default range - Start:', defaultStartStrike, 'End:', defaultEndStrike);
+    
+    startSelect.val(defaultStartStrike);
+    endSelect.val(defaultEndStrike);
+    
+    // Automatically apply the default range
+    setTimeout(() => {
+        console.log('DEBUG: Auto-applying default strike range');
+        applyStrikeRange();
+    }, 100);
 }
 
 function getOrdinalSuffix(num) {
@@ -1477,67 +1827,113 @@ function applyStrikeRange() {
     const startValue = parseFloat($('#strikeStart').val());
     const endValue = parseFloat($('#strikeEnd').val());
     
+    console.log('DEBUG: applyStrikeRange - Start:', startValue, 'End:', endValue);
+    console.log('DEBUG: Available strikes:', allAvailableStrikes ? allAvailableStrikes.length : 'none');
+    
     if (isNaN(startValue) || isNaN(endValue)) {
-        showMessage('Please select both start and end strikes', 'error');
+        console.error('DEBUG: Invalid values - Start:', startValue, 'End:', endValue);
+        alert('Please select both start and end strikes from the dropdowns');
         return;
     }
     
-    if (startValue <= endValue) {
-        showMessage('Start strike must be higher than End strike', 'error');
+    // Allow same value for ATM selection, but start should be >= end (start is higher price)
+    if (startValue < endValue) {
+        console.error('DEBUG: Start value less than end value');
+        alert('Start strike must be higher than or equal to End strike');
         return;
     }
     
     strikeRangeFrom = startValue;  // Higher price (Start)
     strikeRangeTo = endValue;      // Lower price (End)
     
+    console.log('DEBUG: Range set - From(higher):', strikeRangeFrom, 'To(lower):', strikeRangeTo);
+    
     // Filter strikes within the selected range and populate checkboxes
-    if (currentRangeInfo && currentRangeInfo.all_strikes) {
-        const rangeStrikes = currentRangeInfo.all_strikes.filter(strike => 
+    if (allAvailableStrikes && allAvailableStrikes.length > 0) {
+        const rangeStrikes = allAvailableStrikes.filter(strike => 
             strike <= strikeRangeFrom && strike >= strikeRangeTo
         );
+        
+        console.log('DEBUG: Filtered strikes count:', rangeStrikes.length);
+        console.log('DEBUG: Filtered strikes:', rangeStrikes);
+        
+        if (rangeStrikes.length === 0) {
+            console.error('DEBUG: No strikes found in range');
+            alert(`No strikes found between ${formatCurrency(strikeRangeTo)} and ${formatCurrency(strikeRangeFrom)}`);
+            return;
+        }
         
         // Auto-populate strikes list with checkboxes
         populateStrikesFromRange(rangeStrikes);
         
-        showMessage(`Applied range: ${formatCurrency(strikeRangeTo)} to ${formatCurrency(strikeRangeFrom)} (${rangeStrikes.length} strikes)`, 'success');
+        if (startValue === endValue) {
+            console.log('DEBUG: Applied ATM strike successfully');
+        } else {
+            console.log(`DEBUG: Applied range successfully: ${rangeStrikes.length} strikes`);
+        }
+    } else {
+        console.error('DEBUG: No available strikes to filter');
+        alert('No strikes available to filter. Please select an asset first.');
     }
 }
 
 function populateStrikesFromRange(rangeStrikes) {
-    console.log('Populating strikes from range:', rangeStrikes);
+    console.log('DEBUG: populateStrikesFromRange called with:', rangeStrikes);
+    
+    if (!rangeStrikes || rangeStrikes.length === 0) {
+        console.error('DEBUG: No range strikes provided');
+        return;
+    }
     
     // Clear existing strikes display and selections
     selectedStrikes = [];
     $('#strikesGrid').empty();
     
-    // Sort strikes
+    // Sort strikes (ascending order)
     rangeStrikes.sort((a, b) => a - b);
     
     const grid = $('#strikesGrid');
-    const currentPrice = currentRangeInfo ? currentRangeInfo.current_price : 0;
-    const atmStrike = currentRangeInfo ? currentRangeInfo.atm_strike : rangeStrikes[0];
+    
+    // Use global current price or calculate ATM from range
+    const useCurrentPrice = currentPrice || (currentRangeInfo ? currentRangeInfo.current_price : 0);
+    const atmStrike = rangeStrikes.reduce((prev, curr) => 
+        Math.abs(curr - useCurrentPrice) < Math.abs(prev - useCurrentPrice) ? curr : prev
+    );
+    
+    console.log(`DEBUG: Range contains ${rangeStrikes.length} strikes from ${rangeStrikes[0]} to ${rangeStrikes[rangeStrikes.length-1]}`);
+    console.log(`DEBUG: Current price: ${useCurrentPrice}, ATM strike: ${atmStrike}`);
     
     rangeStrikes.forEach((strike) => {
         let strikeType = 'otm';
-        if (strike < atmStrike) strikeType = 'itm';
-        else if (strike === atmStrike) strikeType = 'atm';
+        let strikeLabel = '';
+        
+        if (strike < atmStrike) {
+            strikeType = 'itm';
+            strikeLabel = 'ITM';
+        } else if (strike === atmStrike) {
+            strikeType = 'atm';
+            strikeLabel = 'ATM';
+        } else {
+            strikeType = 'otm';
+            strikeLabel = 'OTM';
+        }
         
         const item = $(`
             <div class="strike-item ${strikeType}" 
                  onclick="toggleStrike(${strike}, this)" 
-                 data-strike="${strike}">
+                 data-strike="${strike}"
+                 title="${formatCurrency(strike)} (${strikeLabel})">
                 ${formatCurrency(strike)}
             </div>
         `);
         grid.append(item);
+        console.log(`DEBUG: Added ${strikeLabel} strike: ${strike}`);
     });
     
-    // Auto-select all strikes in the range
-    rangeStrikes.forEach(strike => {
-        selectedStrikes.push(strike);
-        $(`.strike-item[data-strike="${strike}"]`).addClass('selected');
-    });
+    console.log(`DEBUG: Successfully populated ${rangeStrikes.length} strikes in the grid`);
+    console.log(`DEBUG: Grid now has ${grid.children().length} children`);
     
+    // Check if filters are ready for loading data
     checkFiltersReady();
 }
 
@@ -1555,61 +1951,320 @@ function clearStrikeRange() {
     showMessage('Strike range cleared', 'info');
 }
 
-function displayFilteredStrikes() {
-    console.log('DEBUG: displayFilteredStrikes called');
-    console.log('DEBUG: allAvailableStrikes:', allAvailableStrikes);
-    console.log('DEBUG: strikeRangeFrom:', strikeRangeFrom, 'strikeRangeTo:', strikeRangeTo);
+// Modern Dropdown Functions
+function toggleDropdown(type) {
+    console.log('DEBUG: toggleDropdown called for:', type);
     
-    let strikesToShow = allAvailableStrikes;
-    
-    // Apply range filter if set (From is higher price, To is lower price)
-    if (strikeRangeFrom !== null && strikeRangeTo !== null) {
-        strikesToShow = allAvailableStrikes.filter(strike => 
-            strike <= strikeRangeFrom && strike >= strikeRangeTo
-        );
-        console.log('DEBUG: Applied range filter, strikesToShow:', strikesToShow);
-        console.log('DEBUG: Range filter - From(higher):', strikeRangeFrom, 'To(lower):', strikeRangeTo);
+    // Close other dropdown if open
+    if (openDropdown && openDropdown !== type) {
+        closeDropdown(openDropdown);
     }
     
-    console.log('DEBUG: Final strikesToShow length:', strikesToShow.length);
+    const dropdown = $(`#${type}Dropdown`);
+    const options = $(`#${type}Options`);
+    const selected = dropdown.find('.dropdown-selected');
     
-    selectedStrikes = [];  // Clear selections when changing range
+    if (options.hasClass('show')) {
+        closeDropdown(type);
+    } else {
+        openDropdownMenu(type);
+    }
+}
+
+function openDropdownMenu(type) {
+    console.log('DEBUG: Opening dropdown:', type);
     
-    // Find ATM strike within the filtered range
-    if (strikesToShow.length === 0) {
-        console.error('DEBUG: No strikes to show!');
+    const dropdown = $(`#${type}Dropdown`);
+    const options = $(`#${type}Options`);
+    const selected = dropdown.find('.dropdown-selected');
+    
+    selected.addClass('active');
+    options.addClass('show');
+    openDropdown = type;
+    
+    // Populate options if not already done
+    if (options.children().length === 0) {
+        populateDropdownOptions(type);
+    }
+    
+    // Close dropdown when clicking outside
+    $(document).on('click.dropdown', function(e) {
+        if (!dropdown.is(e.target) && dropdown.has(e.target).length === 0) {
+            closeDropdown(type);
+        }
+    });
+}
+
+function closeDropdown(type) {
+    console.log('DEBUG: Closing dropdown:', type);
+    
+    const dropdown = $(`#${type}Dropdown`);
+    const options = $(`#${type}Options`);
+    const selected = dropdown.find('.dropdown-selected');
+    
+    selected.removeClass('active');
+    options.removeClass('show');
+    openDropdown = null;
+    
+    $(document).off('click.dropdown');
+}
+
+function populateDropdownOptions(type) {
+    console.log('DEBUG: Populating dropdown options for:', type);
+    
+    if (!allAvailableStrikes || allAvailableStrikes.length === 0) {
+        console.error('DEBUG: No strikes available for dropdown');
         return;
     }
     
-    const atmStrike = strikesToShow.reduce((prev, curr) => 
+    const options = $(`#${type}Options`);
+    options.empty();
+    
+    // Sort strikes in ascending order
+    const sortedStrikes = [...allAvailableStrikes].sort((a, b) => a - b);
+    
+    // Find ATM strike
+    const atmStrike = sortedStrikes.reduce((prev, curr) => 
         Math.abs(curr - currentPrice) < Math.abs(prev - currentPrice) ? curr : prev
     );
     
-    console.log('DEBUG: ATM strike:', atmStrike, 'Current price:', currentPrice);
+    // Find ATM index
+    const atmIndex = sortedStrikes.indexOf(atmStrike);
     
+    // Select 10 strikes around ATM (5 ITM, ATM, 4 OTM) or adjust if not enough
+    let startIndex, endIndex;
+    
+    if (sortedStrikes.length <= 10) {
+        // If we have 10 or fewer strikes, show all
+        startIndex = 0;
+        endIndex = sortedStrikes.length;
+    } else {
+        // Try to center around ATM
+        const halfRange = 5;
+        startIndex = Math.max(0, atmIndex - halfRange);
+        endIndex = Math.min(sortedStrikes.length, startIndex + 10);
+        
+        // Adjust if we're too close to the end
+        if (endIndex - startIndex < 10) {
+            startIndex = Math.max(0, endIndex - 10);
+        }
+    }
+    
+    const displayStrikes = sortedStrikes.slice(startIndex, endIndex);
+    
+    console.log('DEBUG: Showing 10 strikes around ATM:', displayStrikes.length, 'strikes from index', startIndex, 'to', endIndex);
+    console.log('DEBUG: ATM strike:', atmStrike, 'at index:', atmIndex);
+    
+    displayStrikes.forEach((strike) => {
+        let strikeType = 'otm';
+        let typeLabel = 'OTM';
+        
+        if (strike < atmStrike) {
+            strikeType = 'itm';
+            typeLabel = 'ITM';
+        } else if (strike === atmStrike) {
+            strikeType = 'atm';
+            typeLabel = 'ATM';
+        }
+        
+        // Get premium data (placeholder for now - will be fetched from API)
+        const callPremium = getStrikePremium(strike, 'call');
+        const putPremium = getStrikePremium(strike, 'put');
+        
+        const option = $(`
+            <div class="dropdown-option ${strikeType}" onclick="selectStrike('${type}', ${strike})">
+                <div style="display: flex; align-items: center;">
+                    <span class="strike-value">${formatCurrency(strike)}</span>
+                    <span class="strike-type-badge ${strikeType}">${typeLabel}</span>
+                </div>
+                <div style="display: flex; flex-direction: column; align-items: end;">
+                    <span class="premium-value">Call: ${callPremium}</span>
+                    <span class="premium-value">Put: ${putPremium}</span>
+                </div>
+            </div>
+        `);
+        
+        options.append(option);
+    });
+    
+    // Auto-select ATM for "From" dropdown if it's the first time
+    if (type === 'fromStrike' && !selectedFromStrike) {
+        setTimeout(() => {
+            selectStrike('fromStrike', atmStrike);
+        }, 100);
+    }
+}
+
+function getStrikePremium(strike, optionType) {
+    // Placeholder premium calculation - replace with actual API data
+    const premium = strikePremiumData[`${strike}_${optionType}`];
+    if (premium) {
+        return formatCurrency(premium);
+    }
+    
+    // Fallback: estimate premium based on distance from ATM
+    const atmStrike = allAvailableStrikes.reduce((prev, curr) => 
+        Math.abs(curr - currentPrice) < Math.abs(prev - currentPrice) ? curr : prev
+    );
+    
+    const distance = Math.abs(strike - atmStrike);
+    const basePremium = currentPrice * 0.02; // 2% of underlying price
+    const estimatedPremium = Math.max(10, basePremium - (distance * 0.1));
+    
+    return formatCurrency(estimatedPremium);
+}
+
+function selectStrike(type, strike) {
+    console.log('DEBUG: selectStrike called:', type, strike);
+    
+    const textElement = $(`#${type}Text`);
+    const typeLabel = getStrikeTypeLabel(strike);
+    
+    textElement.text(`${formatCurrency(strike)} (${typeLabel})`);
+    
+    if (type === 'fromStrike') {
+        selectedFromStrike = strike;
+    } else {
+        selectedToStrike = strike;
+    }
+    
+    closeDropdown(type);
+    
+    // Auto-apply range if both values are selected
+    if (selectedFromStrike && selectedToStrike) {
+        setTimeout(() => {
+            applyModernStrikeRange();
+        }, 200);
+    }
+}
+
+function getStrikeTypeLabel(strike) {
+    if (!currentPrice || !allAvailableStrikes.length) return 'OTM';
+    
+    const atmStrike = allAvailableStrikes.reduce((prev, curr) => 
+        Math.abs(curr - currentPrice) < Math.abs(prev - currentPrice) ? curr : prev
+    );
+    
+    if (strike < atmStrike) return 'ITM';
+    else if (strike === atmStrike) return 'ATM';
+    else return 'OTM';
+}
+
+function applyModernStrikeRange() {
+    console.log('DEBUG: applyModernStrikeRange called');
+    console.log('DEBUG: From strike:', selectedFromStrike, 'To strike:', selectedToStrike);
+    
+    if (!selectedFromStrike || !selectedToStrike) {
+        alert('Please select both From and To strikes');
+        return;
+    }
+    
+    // Ensure From is lower than To for proper range
+    const fromStrike = Math.min(selectedFromStrike, selectedToStrike);
+    const toStrike = Math.max(selectedFromStrike, selectedToStrike);
+    
+    console.log('DEBUG: Applying range from', fromStrike, 'to', toStrike);
+    
+    // Filter strikes within range
+    if (allAvailableStrikes && allAvailableStrikes.length > 0) {
+        const rangeStrikes = allAvailableStrikes.filter(strike => 
+            strike >= fromStrike && strike <= toStrike
+        );
+        
+        console.log('DEBUG: Filtered strikes:', rangeStrikes.length);
+        
+        if (rangeStrikes.length === 0) {
+            alert(`No strikes found between ${formatCurrency(fromStrike)} and ${formatCurrency(toStrike)}`);
+            return;
+        }
+        
+        // Update the strikes display
+        populateStrikesFromRange(rangeStrikes);
+        
+        // Store range values
+        strikeRangeFrom = toStrike;   // Higher price
+        strikeRangeTo = fromStrike;   // Lower price
+        
+        console.log('DEBUG: Applied range successfully:', rangeStrikes.length, 'strikes');
+    } else {
+        alert('No strikes available to filter');
+    }
+}
+
+function clearModernStrikeRange() {
+    console.log('DEBUG: clearModernStrikeRange called');
+    
+    selectedFromStrike = null;
+    selectedToStrike = null;
+    strikeRangeFrom = null;
+    strikeRangeTo = null;
+    
+    // Reset dropdown text
+    $('#fromStrikeText').text('Select ATM Strike');
+    $('#toStrikeText').text('Select Upper Limit');
+    
+    // Reload all strikes
+    if (allAvailableStrikes && allAvailableStrikes.length > 0) {
+        populateStrikesFromDefaultRange();
+    }
+    
+    console.log('DEBUG: Range cleared successfully');
+}
+
+function populateStrikesFromDefaultRange() {
+    // Show default strikes or all strikes
     const grid = $('#strikesGrid');
     grid.empty();
-    console.log('DEBUG: Grid element found:', grid.length);
+    selectedStrikes = [];
     
-    strikesToShow.forEach((strike, index) => {
-        const isSelected = selectedStrikes.includes(strike);
-        
+    // Find ATM strike
+    const atmStrike = allAvailableStrikes.reduce((prev, curr) => 
+        Math.abs(curr - currentPrice) < Math.abs(prev - currentPrice) ? curr : prev
+    );
+    
+    allAvailableStrikes.forEach((strike) => {
         let strikeType = 'otm';
         if (strike < atmStrike) strikeType = 'itm';
         else if (strike === atmStrike) strikeType = 'atm';
         
         const item = $(`
-            <div class="strike-item ${strikeType} ${isSelected ? 'selected' : ''}" 
+            <div class="strike-item ${strikeType}" 
                  onclick="toggleStrike(${strike}, this)" 
-                 data-strike="${strike}">
+                 data-strike="${strike}"
+                 title="${formatCurrency(strike)} (${strikeType.toUpperCase()})">
                 ${formatCurrency(strike)}
             </div>
         `);
         grid.append(item);
-        console.log(`DEBUG: Added strike ${index + 1}: ${strike}`);
     });
     
-    console.log('DEBUG: Finished adding strikes, grid children:', grid.children().length);
+    checkFiltersReady();
+}
+
+// Update the existing loadRangeSelectors function to work with modern dropdowns
+function loadModernRangeSelectors(rangeData) {
+    console.log('DEBUG: Loading modern range selectors with data:', rangeData);
+    currentRangeInfo = rangeData;
+    
+    if (rangeData.error) {
+        console.error('DEBUG: Range data error:', rangeData.error);
+        return;
+    }
+    
+    // Clear existing selections
+    selectedFromStrike = null;
+    selectedToStrike = null;
+    
+    // Reset dropdown text
+    $('#fromStrikeText').text('Select ATM Strike');
+    $('#toStrikeText').text('Select Upper Limit');
+    
+    // Auto-select ATM for From dropdown if available
+    if (rangeData.atm_strike) {
+        setTimeout(() => {
+            selectStrike('fromStrike', rangeData.atm_strike);
+        }, 500);
+    }
 }
 </script>
 {% endblock %}

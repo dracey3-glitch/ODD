@@ -1,0 +1,3011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Professional options trading dashboard with real-time data, Greeks, and advanced analytics">
+    <meta name="keywords" content="options trading, dashboard, Greeks, implied volatility, options chain">
+    <title>Clean Options Dashboard - Professional Trading Interface</title>
+    
+    <!-- External Dependencies -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        /* === ENHANCED PROFESSIONAL TRADING DESIGN === */
+        :root {
+            /* Core Brand Colors */
+            --primary-bg: #0a0e27;
+            --secondary-bg: #151b3d;
+            --accent-bg: #1e2a5a;
+            --card-bg: #1a2040;
+            
+            /* Enhanced Text Hierarchy */
+            --text-primary: #ffffff;
+            --text-secondary: #b8c5d6;
+            --text-muted: #8892b0;
+            --text-highlight: #f0f4f8;
+            
+            /* Professional Trading Colors */
+            --accent-color: #64ffda;
+            --success-color: #00d9ff;
+            --profit-color: #10b981;
+            --loss-color: #ef4444;
+            --warning-color: #ffcf47;
+            --danger-color: #ff6b9d;
+            --neutral-color: #6b7280;
+            
+            /* UI Enhancement Colors */
+            --border-color: #2a3555;
+            --border-hover: #3b4976;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            --shadow-hover: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-hover: rgba(255, 255, 255, 0.08);
+            
+            /* Enhanced Typography */
+            --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-mono: 'Fira Code', 'Monaco', 'Consolas', monospace;
+            
+            /* Spacing & Layout */
+            --spacing-xs: 0.25rem;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+            --spacing-2xl: 3rem;
+            
+            /* Animation */
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.3s ease;
+            --transition-slow: 0.5s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary-bg) 0%, var(--secondary-bg) 100%);
+            color: var(--text-primary);
+            font-family: var(--font-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+            font-size: 14px;
+            
+            /* Enhanced backdrop pattern */
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(100, 255, 218, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0, 217, 255, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* === ENHANCED PROFESSIONAL HEADER === */
+        .main-header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: var(--spacing-md) var(--spacing-xl);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+        
+        .logo i {
+            font-size: 1.5rem;
+        }
+        
+        .header-stats {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-lg);
+            font-size: 0.875rem;
+        }
+        
+        .market-time {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            color: var(--text-secondary);
+        }
+        
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background: var(--glass-bg);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success-color);
+            animation: pulse 2s infinite;
+        }
+        
+        .status-dot.error {
+            background: var(--danger-color);
+            animation: none;
+        }
+        
+        .status-dot.warning {
+            background: var(--warning-color);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* === ENHANCED MAIN CONTAINER === */
+        .main-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: var(--spacing-xl);
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--spacing-lg);
+        }
+        
+        /* Professional Trading Layout */
+        @media (min-width: 1200px) {
+            .trading-layout {
+                display: grid;
+                grid-template-columns: 350px 1fr;
+                gap: var(--spacing-lg);
+            }
+            
+            .sidebar-panels {
+                display: flex;
+                flex-direction: column;
+                gap: var(--spacing-md);
+            }
+            
+            .main-content {
+                display: flex;
+                flex-direction: column;
+                gap: var(--spacing-lg);
+            }
+        }
+
+        /* === ENHANCED SELECTION PANEL === */
+        .selection-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: var(--spacing-xl);
+            box-shadow: var(--shadow);
+            transition: all var(--transition-normal);
+            position: relative;
+        }
+        
+        .selection-panel:hover {
+            border-color: var(--border-hover);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .panel-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .selection-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .selection-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .group-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .selector-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .selector-btn {
+            padding: 0.6rem 1rem;
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .selector-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(100, 255, 218, 0.15), transparent);
+            transition: left 0.5s ease;
+            z-index: 0;
+        }
+        
+        .selector-btn:hover::before {
+            left: 100%;
+        }
+        
+        .selector-btn > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .selector-btn:hover {
+            border-color: var(--accent-color);
+            color: var(--text-primary);
+            transform: translateY(-1px);
+        }
+
+        .selector-btn.active {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            color: var(--primary-bg);
+            font-weight: 600;
+        }
+
+        /* === ENHANCED STRIKE RANGE SELECTOR === */
+        .strike-range-panel {
+            background: linear-gradient(135deg, var(--accent-bg) 0%, var(--card-bg) 100%);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-top: 1rem;
+        }
+
+        .range-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--accent-color);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .range-selectors {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .dropdown-container {
+            position: relative;
+        }
+
+        .dropdown-label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .custom-dropdown {
+            position: relative;
+            width: 100%;
+        }
+
+        .dropdown-toggle {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            background: var(--glass-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .dropdown-toggle:hover {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 20px rgba(100, 255, 218, 0.2);
+        }
+
+        .dropdown-toggle.active {
+            border-color: var(--accent-color);
+            background: rgba(100, 255, 218, 0.1);
+        }
+
+        .dropdown-arrow {
+            color: var(--text-muted);
+            transition: transform 0.3s ease;
+        }
+
+        .dropdown-toggle.active .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+
+        .dropdown-menu-custom {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-top: 0.5rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            max-height: 300px;
+            overflow-y: auto;
+            backdrop-filter: blur(20px);
+            display: none;
+        }
+
+        .dropdown-menu-custom.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dropdown-option {
+            padding: 1rem 1.25rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dropdown-option:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-option:hover {
+            background: var(--accent-bg);
+            color: var(--accent-color);
+        }
+
+        .strike-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .strike-price {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .strike-type {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 500;
+            margin-top: 0.25rem;
+        }
+
+        .strike-type.atm {
+            background: rgba(100, 255, 218, 0.2);
+            color: var(--accent-color);
+        }
+
+        .strike-type.itm {
+            background: rgba(0, 217, 255, 0.2);
+            color: var(--success-color);
+        }
+
+        .strike-type.otm {
+            background: rgba(255, 107, 157, 0.2);
+            color: var(--danger-color);
+        }
+
+        .premium-info {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-align: right;
+        }
+
+        .range-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .range-btn {
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+
+        .range-btn.apply {
+            background: linear-gradient(135deg, var(--success-color), var(--accent-color));
+            color: var(--primary-bg);
+        }
+
+        .range-btn.apply:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 217, 255, 0.4);
+        }
+
+        .range-btn.clear {
+            background: linear-gradient(135deg, var(--danger-color), #ff8fab);
+            color: white;
+        }
+
+        .range-btn.clear:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 157, 0.4);
+        }
+
+        /* === STRIKES DISPLAY AREA === */
+        .strikes-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .strikes-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .strikes-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .strikes-count {
+            background: var(--accent-color);
+            color: var(--primary-bg);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .strikes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 0.75rem;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 0.5rem;
+        }
+
+        .strike-card {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .strike-card:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(100, 255, 218, 0.2);
+        }
+
+        .strike-card.selected {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            color: var(--primary-bg);
+        }
+
+        .strike-card.atm {
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .strike-card.itm {
+            border-left: 4px solid var(--success-color);
+        }
+
+        .strike-card.otm {
+            border-left: 4px solid var(--danger-color);
+        }
+
+        .strike-value {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .strike-label {
+            font-size: 0.7rem;
+            opacity: 0.8;
+        }
+
+        .selection-indicator {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            width: 20px;
+            height: 20px;
+            background: var(--success-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .strike-card:not(.selected) .selection-indicator {
+            background: var(--border-color);
+            opacity: 0.3;
+        }
+
+        .strike-card:not(.selected) .selection-indicator i::before {
+            content: "\f00d"; /* X icon */
+        }
+
+        /* === EXPIRY SELECTION PANEL === */
+        .expiry-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .panel-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0;
+        }
+
+        .expiry-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .action-btn:hover {
+            border-color: var(--accent-color);
+            color: var(--text-primary);
+            transform: translateY(-1px);
+        }
+
+        .expiry-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .expiry-card {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .expiry-card:hover {
+            border-color: var(--warning-color);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 207, 71, 0.2);
+        }
+
+        .expiry-card.selected {
+            background: var(--warning-color);
+            border-color: var(--warning-color);
+            color: var(--primary-bg);
+        }
+
+        .expiry-date {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .expiry-label {
+            font-size: 0.7rem;
+            opacity: 0.8;
+        }
+
+        .expiry-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--accent-bg);
+            border-radius: 12px;
+            margin-top: 1rem;
+        }
+
+        .load-data-btn {
+            padding: 0.75rem 2rem;
+            background: linear-gradient(135deg, var(--accent-color), var(--success-color));
+            border: none;
+            border-radius: 12px;
+            color: var(--primary-bg);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .load-data-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(100, 255, 218, 0.4);
+        }
+
+        .load-data-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* === DATA DISPLAY === */
+        .data-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .data-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .data-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .data-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .data-stats {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .data-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .filter-select {
+            padding: 0.5rem 1rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .filter-select.active {
+            border-color: var(--warning-color);
+            background: rgba(255, 207, 71, 0.1);
+            color: var(--warning-color);
+        }
+
+        .table-container {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+        }
+        
+        .data-table:hover {
+            box-shadow: var(--glow-effect);
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .data-table th {
+            background: var(--accent-bg);
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .data-table td {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-family: var(--monospace-font);
+        }
+        
+        .data-table td:nth-child(5),
+        .data-table td:nth-child(6),
+        .data-table td:nth-child(7),
+        .data-table td:nth-child(8),
+        .data-table td:nth-child(9),
+        .data-table td:nth-child(10),
+        .data-table td:nth-child(11),
+        .data-table td:nth-child(12) {
+            text-align: right;
+            font-weight: 500;
+        }
+
+        .data-table tr {
+            transition: all 0.2s ease;
+        }
+        
+        .data-table tr:hover td {
+            background: var(--accent-bg);
+            color: var(--text-primary);
+            transform: scale(1.01);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .data-table tbody tr {
+            animation: fadeInUp 0.3s ease forwards;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .data-table th i {
+            margin-right: 0.5rem;
+            color: var(--accent-color);
+        }
+
+        .option-call {
+            color: var(--profit-color) !important;
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.1);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-family: var(--monospace-font);
+        }
+
+        .option-put {
+            color: var(--loss-color) !important;
+            font-weight: 600;
+            background: rgba(239, 68, 68, 0.1);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-family: var(--monospace-font);
+        }
+        
+        /* Enhanced live price display */
+        .live-price-display {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            font-family: var(--monospace-font);
+        }
+        
+        .price-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        
+        .price-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .price-change {
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+        
+        .price-change.positive {
+            color: var(--profit-color);
+            background: rgba(16, 185, 129, 0.1);
+        }
+        
+        .price-change.negative {
+            color: var(--loss-color);
+            background: rgba(239, 68, 68, 0.1);
+        }
+        
+        .price-change.neutral {
+            color: var(--neutral-gray);
+            background: rgba(116, 125, 140, 0.1);
+        }
+
+        .price-positive {
+            color: var(--success-color);
+        }
+
+        .price-negative {
+            color: var(--danger-color);
+        }
+
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .loading-content {
+            text-align: center;
+            color: var(--text-primary);
+        }
+
+        .loading-spinner-large {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        .no-data-message {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+
+        .no-data-message i {
+            font-size: 3rem;
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+        }
+
+        .no-data-message h4 {
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        /* === LOADING STATES === */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            border-top-color: var(--accent-color);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* === RESPONSIVE DESIGN === */
+        @media (min-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .range-selectors {
+                grid-template-columns: 1fr 1fr auto;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .main-container {
+                padding: 1rem;
+                gap: 1rem;
+            }
+            
+            .selection-panel,
+            .strike-range-panel,
+            .strikes-panel,
+            .data-panel {
+                padding: 1.5rem;
+            }
+            
+            .range-selectors {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .range-buttons {
+                flex-direction: row;
+            }
+            
+            .strikes-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+                gap: 0.5rem;
+            }
+            
+            .header-content {
+                padding: 0 1rem;
+            }
+        }
+
+        /* === UTILITY CLASSES === */
+        .hidden {
+            display: none !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+        
+        /* Screen Reader Only */
+        .sr-only {
+            position: absolute !important;
+            width: 1px !important;
+            height: 1px !important;
+            padding: 0 !important;
+            margin: -1px !important;
+            overflow: hidden !important;
+            clip: rect(0, 0, 0, 0) !important;
+            white-space: nowrap !important;
+            border: 0 !important;
+        }
+        
+        /* Focus Management */
+        .focus-trap {
+            outline: 2px solid var(--accent-color) !important;
+            outline-offset: 2px !important;
+        }
+        
+        /* Skip Link */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 6px;
+            background: var(--accent-color);
+            color: var(--primary-bg);
+            padding: 8px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: bold;
+            z-index: 9999;
+            transition: top var(--transition-fast);
+        }
+        
+        .skip-link:focus {
+            top: 6px;
+        }
+        
+        /* Enhanced Tooltips */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            width: 200px;
+            background: var(--card-bg);
+            color: var(--text-primary);
+            text-align: center;
+            border-radius: 8px;
+            padding: var(--spacing-sm);
+            position: absolute;
+            z-index: 1000;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+            font-size: 0.8rem;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+        }
+        
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        .tooltip .tooltip-text::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: var(--card-bg) transparent transparent transparent;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Loading States Enhancement */
+        .shimmer {
+            background: linear-gradient(90deg, 
+                var(--glass-bg) 25%, 
+                rgba(255, 255, 255, 0.1) 50%, 
+                var(--glass-bg) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        
+        /* Enhanced Error States */
+        .error-state {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--loss-color);
+            padding: var(--spacing-md);
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.875rem;
+        }
+        
+        .warning-state {
+            background: rgba(255, 207, 71, 0.1);
+            border: 1px solid rgba(255, 207, 71, 0.3);
+            color: var(--warning-color);
+            padding: var(--spacing-md);
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.875rem;
+        }
+        
+        .success-state {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: var(--profit-color);
+            padding: var(--spacing-md);
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.875rem;
+        }
+
+        /* === COMPACT VIEW STYLES === */
+        .compact-toggle {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .compact-toggle:hover {
+            background: var(--accent-bg);
+            border-color: var(--accent-color);
+        }
+
+        .compact-toggle.active {
+            background: var(--accent-color);
+            color: var(--primary-bg);
+            border-color: var(--accent-color);
+        }
+
+        /* Ultra Compact view modifications */
+        body.compact-view .selection-panel {
+            padding: 0.5rem;
+        }
+
+        body.compact-view .panel-title {
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        body.compact-view .selection-row {
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        body.compact-view .group-label {
+            font-size: 0.75rem;
+            margin-bottom: 0.25rem;
+        }
+
+        body.compact-view .selector-btn {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            min-height: 28px;
+        }
+
+        body.compact-view .dropdown-btn {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            min-height: 28px;
+        }
+
+        body.compact-view .strike-range-panel {
+            padding: 0.5rem;
+        }
+
+        body.compact-view .range-selectors {
+            gap: 0.5rem;
+        }
+
+        body.compact-view .strike-cards {
+            gap: 0.25rem;
+            margin: 0.5rem 0;
+        }
+
+        body.compact-view .strike-card {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            min-height: 24px;
+        }
+
+        body.compact-view .expiry-panel {
+            padding: 0.5rem;
+        }
+
+        body.compact-view .expiry-cards {
+            gap: 0.25rem;
+        }
+
+        body.compact-view .expiry-card {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            min-height: 24px;
+        }
+
+        body.compact-view .expiry-actions {
+            gap: 0.25rem;
+            margin: 0.5rem 0;
+        }
+
+        body.compact-view .data-section {
+            padding: 0.5rem;
+        }
+
+        body.compact-view .section-header {
+            margin-bottom: 0.5rem;
+        }
+
+        body.compact-view .section-header h3 {
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        body.compact-view .table th,
+        body.compact-view .table td {
+            padding: 0.2rem 0.3rem;
+            font-size: 0.7rem;
+            line-height: 1.2;
+        }
+
+        body.compact-view .main-container {
+            gap: 0.5rem;
+            padding: 0.5rem;
+            max-width: 100%;
+        }
+
+        body.compact-view .action-buttons {
+            gap: 0.25rem;
+            margin: 0.5rem 0;
+        }
+
+        body.compact-view .btn {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            min-height: 28px;
+        }
+
+        body.compact-view .table-container {
+            margin: 0;
+        }
+
+        body.compact-view .data-table {
+            font-size: 0.7rem;
+        }
+
+        body.compact-view .dropdown-menu {
+            max-height: 150px;
+        }
+
+        body.compact-view .dropdown-option {
+            padding: 0.25rem;
+            font-size: 0.7rem;
+        }
+
+        body.compact-view .strike-info,
+        body.compact-view .premium-info {
+            font-size: 0.7rem;
+        }
+
+        body.compact-view .bulk-actions {
+            gap: 0.25rem;
+        }
+
+        body.compact-view .filter-container {
+            margin-bottom: 0.5rem;
+        }
+
+        body.compact-view .main-header {
+            padding: 0.5rem 1rem;
+        }
+
+        body.compact-view .header-content {
+            font-size: 0.9rem;
+        }
+
+        /* Ultra compact grid layouts */
+        body.compact-view .selection-group {
+            gap: 0.25rem;
+        }
+
+        body.compact-view .range-selector {
+            min-width: 100px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Skip Link for Accessibility -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <!-- Header -->
+    <header class="main-header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                Clean Options Dashboard
+            </div>
+            
+            <div class="header-stats">
+                <div class="market-time">
+                    <i class="fas fa-clock"></i>
+                    <span id="marketTime">Loading...</span>
+                </div>
+            </div>
+            
+            <div class="header-controls">
+                <button class="compact-toggle" id="compactToggle">
+                    <i class="fas fa-compress-alt"></i>
+                    Compact View
+                </button>
+                <div class="status-indicator">
+                    <span class="status-dot" id="statusDot"></span>
+                    <span id="connectionStatus">Connected</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-container" id="main-content" role="main">
+        
+        <!-- Selection Panel -->
+        <div class="selection-panel" role="region" aria-labelledby="market-selection-title">
+            <h2 class="panel-title" id="market-selection-title">
+                <i class="fas fa-sliders-h" aria-hidden="true"></i>
+                Market Selection
+            </h2>
+            
+            <div class="selection-row">
+                <div class="selection-group">
+                    <label class="group-label" id="exchange-label">
+                        Exchange
+                        <span class="label-badge" id="exchangeStatus">0</span>
+                    </label>
+                    <div class="selector-buttons" id="exchangeButtons" role="radiogroup" aria-labelledby="exchange-label">
+                        <!-- Exchange buttons will be populated here -->
+                    </div>
+                </div>
+                
+                <div class="selection-group">
+                    <label class="group-label" id="asset-label">
+                        Asset
+                        <span class="label-badge" id="assetStatus">0</span>
+                    </label>
+                    <div class="selector-buttons" id="assetButtons" role="radiogroup" aria-labelledby="asset-label">
+                        <!-- Asset buttons will be populated here -->
+                    </div>
+                </div>
+                
+                <div class="selection-group">
+                    <label class="group-label">
+                        Current Price
+                        <span class="label-badge" id="priceStatus">LIVE</span>
+                    </label>
+                    <div class="current-price" id="currentPrice">
+                        <div class="price-value" id="priceValue">
+                            <span class="loading-spinner"></span>
+                        </div>
+                        <div class="price-change" id="priceChange">
+                            <i class="fas fa-minus"></i>
+                            <span>Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Strike Range Selector -->
+            <div class="strike-range-panel" id="strikeRangePanel" style="display: none;">
+                <h3 class="range-title">
+                    <i class="fas fa-crosshairs"></i>
+                    Strike Price Range
+                </h3>
+                
+                <div class="range-selectors">
+                    <div class="dropdown-container">
+                        <label class="dropdown-label">From Strike</label>
+                        <div class="custom-dropdown">
+                            <div class="dropdown-toggle" onclick="toggleDropdown('from')">
+                                <span id="fromStrikeText">Select ATM Strike</span>
+                                <i class="fas fa-chevron-down dropdown-arrow"></i>
+                            </div>
+                            <div class="dropdown-menu-custom" id="fromDropdownMenu">
+                                <!-- Options will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dropdown-container">
+                        <label class="dropdown-label">To Strike</label>
+                        <div class="custom-dropdown">
+                            <div class="dropdown-toggle" onclick="toggleDropdown('to')">
+                                <span id="toStrikeText">Select Upper Limit</span>
+                                <i class="fas fa-chevron-down dropdown-arrow"></i>
+                            </div>
+                            <div class="dropdown-menu-custom" id="toDropdownMenu">
+                                <!-- Options will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="range-buttons">
+                        <button class="range-btn apply" onclick="applyStrikeRange()">
+                            <i class="fas fa-filter"></i>
+                            Apply
+                        </button>
+                        <button class="range-btn clear" onclick="clearStrikeRange()">
+                            <i class="fas fa-times"></i>
+                            Clear
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Strikes Display Area -->
+        <div class="strikes-panel" id="strikesPanel" style="display: none;">
+            <div class="strikes-header">
+                <h3 class="strikes-title">
+                    <i class="fas fa-bullseye"></i>
+                    Selected Strike Prices
+                </h3>
+                <div class="strikes-count" id="strikesCount">0 strikes</div>
+            </div>
+            
+            <div class="strikes-grid" id="strikesGrid">
+                <!-- Strike cards will be populated here -->
+            </div>
+        </div>
+
+        <!-- Expiry Selection Panel -->
+        <div class="expiry-panel" id="expiryPanel" style="display: none;">
+            <div class="panel-header">
+                <h3 class="panel-title">
+                    <i class="fas fa-calendar-alt"></i>
+                    Select Expiry Dates
+                </h3>
+                <div class="expiry-actions">
+                    <button class="action-btn" onclick="selectAllExpiries()">
+                        <i class="fas fa-check-double"></i> All
+                    </button>
+                    <button class="action-btn" onclick="selectDefaultExpiries()">
+                        <i class="fas fa-star"></i> Default
+                    </button>
+                    <button class="action-btn" onclick="clearAllExpiries()">
+                        <i class="fas fa-times"></i> Clear
+                    </button>
+                </div>
+            </div>
+            
+            <div class="expiry-grid" id="expiryGrid">
+                <!-- Expiry cards will be populated here -->
+            </div>
+            
+            <div class="expiry-summary">
+                <span id="selectedExpiriesCount">0 expiries selected</span>
+                <button class="load-data-btn" onclick="loadOptionsData()" id="loadDataBtn" disabled>
+                    <i class="fas fa-download"></i>
+                    Load Options Data
+                </button>
+            </div>
+        </div>
+
+        <!-- Data Display Panel -->
+        <div class="data-panel" id="dataPanel" style="display: none;">
+            <div class="data-header">
+                <h3 class="data-title">Options Data</h3>
+                <div class="data-controls">
+                    <div class="data-stats">
+                        <div class="stat-item">
+                            <i class="fas fa-chart-bar"></i>
+                            <span id="dataCount">0 options</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-clock"></i>
+                            <span id="lastUpdated">Never</span>
+                        </div>
+                    </div>
+                    <div class="data-actions">
+                        <button class="action-btn" onclick="refreshData()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                        <button class="action-btn" onclick="exportData()">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                        <select class="filter-select" id="optionTypeFilter" onchange="filterData()">
+                            <option value="both">All Options</option>
+                            <option value="call">Calls Only</option>
+                            <option value="put">Puts Only</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-tag"></i> Symbol</th>
+                            <th><i class="fas fa-crosshairs"></i> Strike</th>
+                            <th><i class="fas fa-calendar"></i> Expiry</th>
+                            <th><i class="fas fa-exchange-alt"></i> Type</th>
+                            <th><i class="fas fa-dollar-sign"></i> Mark Price</th>
+                            <th><i class="fas fa-chart-bar"></i> Volume 24h</th>
+                            <th><i class="fas fa-layer-group"></i> Open Interest</th>
+                            <th><i class="fas fa-wave-square"></i> IV (%)</th>
+                            <th><i class="fas fa-calculator"></i> Delta</th>
+                            <th><i class="fas fa-chart-line"></i> Gamma</th>
+                            <th><i class="fas fa-clock"></i> Theta</th>
+                            <th><i class="fas fa-tachometer-alt"></i> Vega</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTableBody">
+                        <!-- Data rows will be populated here -->
+                    </tbody>
+                </table>
+                
+                <div class="loading-overlay" id="dataLoading" style="display: none;">
+                    <div class="loading-content">
+                        <div class="loading-spinner-large"></div>
+                        <div>Loading options data...</div>
+                    </div>
+                </div>
+                
+                <div class="no-data-message" id="noDataMessage" style="display: none;">
+                    <i class="fas fa-info-circle"></i>
+                    <h4>No Data Available</h4>
+                    <p>Please select strike prices and expiry dates to load options data.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // === CLEAN MODULAR JAVASCRIPT ARCHITECTURE ===
+        
+        class OptionsDashboard {
+            constructor() {
+                this.selectedExchange = null;
+                this.selectedAsset = null;
+                this.selectedFromStrike = null;
+                this.selectedToStrike = null;
+                this.selectedStrikes = [];
+                this.selectedExpiries = [];
+                this.userSelectedStrikes = []; // Strikes actually selected by user for data loading
+                this.allStrikes = [];
+                this.allExpiries = [];
+                this.currentPrice = 0;
+                this.isCompactView = false;
+                this.openDropdown = null;
+                this.optionsData = [];
+                this.filteredData = [];
+                this.autoRefreshInterval = null;
+                this.isAutoRefreshEnabled = false;
+                
+                this.init();
+            }
+            
+            async init() {
+                console.log('🚀 Initializing Clean Options Dashboard');
+                await this.loadExchanges();
+                this.setupEventListeners();
+                this.setupCompactViewToggle();
+                this.updateConnectionStatus();
+            }
+            
+            // === DATA LOADING ===
+            async loadExchanges() {
+                try {
+                    const response = await fetch('/api/exchanges');
+                    const data = await response.json();
+                    this.renderExchangeButtons(data.exchanges);
+                } catch (error) {
+                    console.error('❌ Failed to load exchanges:', error);
+                }
+            }
+            
+            async loadAssets(exchange) {
+                try {
+                    const response = await fetch(`/api/assets/${exchange}`);
+                    const data = await response.json();
+                    this.renderAssetButtons(data.assets);
+                } catch (error) {
+                    console.error('❌ Failed to load assets:', error);
+                }
+            }
+            
+            async loadCurrentPrice(exchange, asset) {
+                try {
+                    const response = await fetch(`/api/current-price/${exchange}/${asset}`);
+                    const data = await response.json();
+                    this.currentPrice = data.current_price;
+                    this.renderCurrentPrice(data.current_price);
+                } catch (error) {
+                    console.error('❌ Failed to load current price:', error);
+                }
+            }
+            
+            async loadStrikes(exchange, asset) {
+                try {
+                    const response = await fetch(`/api/strikes/${exchange}/${asset}`);
+                    const data = await response.json();
+                    this.allStrikes = data.all_strikes;
+                    this.currentPrice = data.current_price;
+                    this.populateDropdowns();
+                    this.showStrikeRangePanel();
+                    
+                    // Also load expiries
+                    await this.loadExpiries(exchange, asset);
+                } catch (error) {
+                    console.error('❌ Failed to load strikes:', error);
+                }
+            }
+            
+            async loadExpiries(exchange, asset) {
+                try {
+                    const response = await fetch(`/api/expiries/${exchange}/${asset}`);
+                    const data = await response.json();
+                    this.allExpiries = data.all_expiries;
+                    console.log(`✅ Loaded ${this.allExpiries.length} expiries`);
+                } catch (error) {
+                    console.error('❌ Failed to load expiries:', error);
+                }
+            }
+            
+            // === UI RENDERING ===
+            renderExchangeButtons(exchanges) {
+                const container = document.getElementById('exchangeButtons');
+                const statusBadge = document.getElementById('exchangeStatus');
+                
+                container.innerHTML = '';
+                
+                let availableCount = 0;
+                
+                exchanges.forEach(exchange => {
+                    if (exchange.available) {
+                        availableCount++;
+                        const button = document.createElement('button');
+                        button.className = 'selector-btn';
+                        button.setAttribute('role', 'radio');
+                        button.setAttribute('aria-checked', 'false');
+                        button.setAttribute('tabindex', '0');
+                        
+                        button.innerHTML = `
+                            <span class="btn-icon">
+                                <i class="fas fa-${exchange.id === 'deribit' ? 'bitcoin' : 'exchange-alt'}"></i>
+                            </span>
+                            ${exchange.name}
+                        `;
+                        
+                        button.onclick = () => this.selectExchange(exchange.id);
+                        
+                        // Keyboard navigation
+                        button.onkeydown = (e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                this.selectExchange(exchange.id);
+                            }
+                        };
+                        
+                        container.appendChild(button);
+                    }
+                });
+                
+                if (statusBadge) {
+                    statusBadge.textContent = availableCount;
+                }
+            }
+            
+            renderAssetButtons(assets) {
+                const container = document.getElementById('assetButtons');
+                const statusBadge = document.getElementById('assetStatus');
+                
+                container.innerHTML = '';
+                
+                assets.forEach(asset => {
+                    const button = document.createElement('button');
+                    button.className = 'selector-btn';
+                    button.setAttribute('role', 'radio');
+                    button.setAttribute('aria-checked', 'false');
+                    button.setAttribute('tabindex', '0');
+                    
+                    button.innerHTML = `
+                        <span class="btn-icon">
+                            <i class="fab fa-${asset.toLowerCase() === 'btc' ? 'bitcoin' : 'ethereum'}"></i>
+                        </span>
+                        ${asset}
+                    `;
+                    
+                    button.onclick = () => this.selectAsset(asset);
+                    
+                    // Keyboard navigation
+                    button.onkeydown = (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            this.selectAsset(asset);
+                        }
+                    };
+                    
+                    container.appendChild(button);
+                });
+                
+                if (statusBadge) {
+                    statusBadge.textContent = assets.length;
+                }
+            }
+            
+            renderCurrentPrice(price) {
+                const container = document.getElementById('currentPrice');
+                const priceValue = document.getElementById('priceValue');
+                const priceChange = document.getElementById('priceChange');
+                
+                // Add updating animation
+                container.classList.add('updating');
+                
+                // Simulate price change calculation (in real app, this would come from API)
+                const previousPrice = this.previousPrice || price;
+                const change = price - previousPrice;
+                const changePercent = previousPrice ? ((change / previousPrice) * 100) : 0;
+                
+                priceValue.innerHTML = `$${price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                
+                if (change > 0) {
+                    priceChange.className = 'price-change positive';
+                    priceChange.innerHTML = `
+                        <i class="fas fa-arrow-up"></i>
+                        <span>+$${Math.abs(change).toFixed(2)} (+${changePercent.toFixed(2)}%)</span>
+                    `;
+                } else if (change < 0) {
+                    priceChange.className = 'price-change negative';
+                    priceChange.innerHTML = `
+                        <i class="fas fa-arrow-down"></i>
+                        <span>-$${Math.abs(change).toFixed(2)} (${changePercent.toFixed(2)}%)</span>
+                    `;
+                } else {
+                    priceChange.className = 'price-change neutral';
+                    priceChange.innerHTML = `
+                        <i class="fas fa-minus"></i>
+                        <span>No change</span>
+                    `;
+                }
+                
+                this.previousPrice = price;
+                
+                // Remove animation after delay
+                setTimeout(() => container.classList.remove('updating'), 800);
+                
+                // Update price status badge
+                const priceStatus = document.getElementById('priceStatus');
+                if (priceStatus) {
+                    priceStatus.textContent = 'LIVE';
+                    priceStatus.style.animation = 'pulse 2s infinite';
+                }
+            }
+            
+            // === STRIKE RANGE FUNCTIONALITY ===
+            populateDropdowns() {
+                this.populateDropdown('from');
+                this.populateDropdown('to');
+                
+                // Auto-select ATM for 'from' dropdown
+                const atmStrike = this.findATMStrike();
+                if (atmStrike) {
+                    setTimeout(() => {
+                        this.selectStrike('from', atmStrike);
+                    }, 100);
+                }
+            }
+            
+            populateDropdown(type) {
+                const menu = document.getElementById(`${type}DropdownMenu`);
+                menu.innerHTML = '';
+                
+                // Show only 10 strikes around ATM
+                const atmStrike = this.findATMStrike();
+                const atmIndex = this.allStrikes.indexOf(atmStrike);
+                
+                let startIndex = Math.max(0, atmIndex - 5);
+                let endIndex = Math.min(this.allStrikes.length, startIndex + 10);
+                
+                if (endIndex - startIndex < 10) {
+                    startIndex = Math.max(0, endIndex - 10);
+                }
+                
+                const displayStrikes = this.allStrikes.slice(startIndex, endIndex);
+                
+                displayStrikes.forEach(strike => {
+                    const option = document.createElement('div');
+                    option.className = 'dropdown-option';
+                    option.onclick = () => this.selectStrike(type, strike);
+                    
+                    const strikeType = this.getStrikeType(strike);
+                    const premium = this.estimatePremium(strike);
+                    
+                    option.innerHTML = `
+                        <div class="strike-info">
+                            <div class="strike-price">$${strike.toLocaleString()}</div>
+                            <div class="strike-type ${strikeType.toLowerCase()}">${strikeType}</div>
+                        </div>
+                        <div class="premium-info">
+                            <div>Call: $${premium.call}</div>
+                            <div>Put: $${premium.put}</div>
+                        </div>
+                    `;
+                    
+                    menu.appendChild(option);
+                });
+            }
+            
+            findATMStrike() {
+                if (!this.allStrikes.length || !this.currentPrice) return null;
+                return this.allStrikes.reduce((prev, curr) => 
+                    Math.abs(curr - this.currentPrice) < Math.abs(prev - this.currentPrice) ? curr : prev
+                );
+            }
+            
+            getStrikeType(strike) {
+                const atmStrike = this.findATMStrike();
+                if (strike < atmStrike) return 'ITM';
+                if (strike === atmStrike) return 'ATM';
+                return 'OTM';
+            }
+            
+            estimatePremium(strike) {
+                const distance = Math.abs(strike - this.currentPrice);
+                const basePremium = this.currentPrice * 0.02;
+                const callPremium = Math.max(10, basePremium - distance * 0.1);
+                const putPremium = Math.max(10, basePremium - distance * 0.1);
+                
+                return {
+                    call: Math.round(callPremium),
+                    put: Math.round(putPremium)
+                };
+            }
+            
+            // === EVENT HANDLERS ===
+            selectExchange(exchange) {
+                this.selectedExchange = exchange;
+                this.updateActiveButton('exchangeButtons', exchange);
+                this.loadAssets(exchange);
+                this.hideStrikeRangePanel();
+                this.hideStrikesPanel();
+                this.hideDataPanel();
+            }
+            
+            selectAsset(asset) {
+                this.selectedAsset = asset;
+                this.updateActiveButton('assetButtons', asset);
+                this.loadCurrentPrice(this.selectedExchange, asset);
+                this.loadStrikes(this.selectedExchange, asset);
+                this.hideStrikesPanel();
+                this.hideDataPanel();
+            }
+            
+            selectStrike(type, strike) {
+                if (type === 'from') {
+                    this.selectedFromStrike = strike;
+                    document.getElementById('fromStrikeText').textContent = 
+                        `$${strike.toLocaleString()} (${this.getStrikeType(strike)})`;
+                } else {
+                    this.selectedToStrike = strike;
+                    document.getElementById('toStrikeText').textContent = 
+                        `$${strike.toLocaleString()} (${this.getStrikeType(strike)})`;
+                }
+                
+                this.closeDropdown(type);
+                
+                // Auto-apply if both selected
+                if (this.selectedFromStrike && this.selectedToStrike) {
+                    setTimeout(() => this.applyStrikeRange(), 200);
+                }
+            }
+            
+            applyStrikeRange() {
+                if (!this.selectedFromStrike || !this.selectedToStrike) {
+                    alert('Please select both From and To strikes');
+                    return;
+                }
+                
+                const fromStrike = Math.min(this.selectedFromStrike, this.selectedToStrike);
+                const toStrike = Math.max(this.selectedFromStrike, this.selectedToStrike);
+                
+                const rangeStrikes = this.allStrikes.filter(strike => 
+                    strike >= fromStrike && strike <= toStrike
+                );
+                
+                if (rangeStrikes.length === 0) {
+                    alert('No strikes found in selected range');
+                    return;
+                }
+                
+                this.selectedStrikes = rangeStrikes;
+                this.renderStrikesGrid();
+                this.showStrikesPanel();
+                
+                // Show expiry panel and render expiries grid
+                setTimeout(() => {
+                    this.showExpiryPanel();
+                    this.renderExpiriesGrid();
+                }, 300);
+                
+                console.log(`✅ Applied range: ${rangeStrikes.length} strikes`);
+            }
+            
+            clearStrikeRange() {
+                this.selectedFromStrike = null;
+                this.selectedToStrike = null;
+                this.selectedStrikes = [];
+                this.userSelectedStrikes = [];
+                this.selectedExpiries = [];
+                
+                document.getElementById('fromStrikeText').textContent = 'Select ATM Strike';
+                document.getElementById('toStrikeText').textContent = 'Select Upper Limit';
+                
+                this.hideStrikesPanel();
+                this.hideExpiryPanel();
+                this.hideDataPanel();
+                
+                console.log('✅ Range cleared');
+            }
+            
+            renderStrikesGrid() {
+                const grid = document.getElementById('strikesGrid');
+                const count = document.getElementById('strikesCount');
+                
+                grid.innerHTML = '';
+                count.textContent = `${this.selectedStrikes.length} strikes available`;
+                
+                // Create clickable strike cards that users can select/deselect
+                this.selectedStrikes.forEach((strike, index) => {
+                    const card = document.createElement('div');
+                    const strikeType = this.getStrikeType(strike);
+                    card.className = `strike-card ${strikeType.toLowerCase()} selected`; // All start as selected
+                    card.setAttribute('role', 'gridcell');
+                    card.setAttribute('tabindex', '0');
+                    card.setAttribute('aria-label', `Strike price ${strike} ${strikeType}, selected`);
+                    
+                    // Calculate estimated premium for display
+                    const premium = this.estimatePremium(strike);
+                    
+                    card.onclick = () => this.toggleStrikeSelection(strike, card);
+                    
+                    // Keyboard navigation
+                    card.onkeydown = (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            this.toggleStrikeSelection(strike, card);
+                        }
+                    };
+                    
+                    card.innerHTML = `
+                        <div class="strike-value">$${strike.toLocaleString()}</div>
+                        <div class="strike-label">${strikeType}</div>
+                        <div class="strike-metrics">
+                            <span>C: $${premium.call}</span>
+                            <span>P: $${premium.put}</span>
+                        </div>
+                        <div class="selection-indicator">
+                            <i class="fas fa-check"></i>
+                        </div>
+                    `;
+                    
+                    grid.appendChild(card);
+                });
+                
+                // Initialize selected strikes for data loading
+                this.userSelectedStrikes = [...this.selectedStrikes];
+                this.updateLoadButton();
+                
+                // Add global strike selection functions
+                window.selectAllStrikes = () => this.selectAllStrikes();
+                window.deselectAllStrikes = () => this.deselectAllStrikes();
+            }
+            
+            toggleStrikeSelection(strike, element) {
+                const index = this.userSelectedStrikes.indexOf(strike);
+                
+                if (index > -1) {
+                    // Remove from selection
+                    this.userSelectedStrikes.splice(index, 1);
+                    element.classList.remove('selected');
+                    element.setAttribute('aria-label', `Strike price ${strike} ${this.getStrikeType(strike)}, not selected`);
+                } else {
+                    // Add to selection
+                    this.userSelectedStrikes.push(strike);
+                    element.classList.add('selected');
+                    element.setAttribute('aria-label', `Strike price ${strike} ${this.getStrikeType(strike)}, selected`);
+                }
+                
+                this.updateLoadButton();
+                
+                // Update count with live announcement
+                const count = document.getElementById('strikesCount');
+                count.textContent = `${this.userSelectedStrikes.length} of ${this.selectedStrikes.length} strikes selected`;
+                
+                console.log(`Strike ${strike} toggled. Selected: ${this.userSelectedStrikes.length}`);
+            }
+            
+            // === DROPDOWN FUNCTIONALITY ===
+            toggleDropdown(type) {
+                if (this.openDropdown && this.openDropdown !== type) {
+                    this.closeDropdown(this.openDropdown);
+                }
+                
+                const toggle = document.querySelector(`#${type}DropdownMenu`).previousElementSibling;
+                const menu = document.getElementById(`${type}DropdownMenu`);
+                
+                if (menu.classList.contains('show')) {
+                    this.closeDropdown(type);
+                } else {
+                    this.openDropdown = type;
+                    toggle.classList.add('active');
+                    menu.classList.add('show');
+                    
+                    // Close on outside click
+                    setTimeout(() => {
+                        document.addEventListener('click', (e) => {
+                            if (!toggle.contains(e.target) && !menu.contains(e.target)) {
+                                this.closeDropdown(type);
+                            }
+                        }, { once: true });
+                    }, 100);
+                }
+            }
+            
+            closeDropdown(type) {
+                const toggle = document.querySelector(`#${type}DropdownMenu`).previousElementSibling;
+                const menu = document.getElementById(`${type}DropdownMenu`);
+                
+                toggle.classList.remove('active');
+                menu.classList.remove('show');
+                this.openDropdown = null;
+            }
+            
+            // === UI UTILITIES ===
+            updateActiveButton(containerId, activeValue) {
+                const container = document.getElementById(containerId);
+                container.querySelectorAll('.selector-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    btn.setAttribute('aria-checked', 'false');
+                    
+                    if (btn.textContent.includes(activeValue)) {
+                        btn.classList.add('active');
+                        btn.setAttribute('aria-checked', 'true');
+                    }
+                });
+                
+                // Update parent selection group visual state
+                const selectionGroup = container.closest('.selection-group');
+                if (selectionGroup) {
+                    selectionGroup.classList.add('has-selection');
+                }
+            }
+            
+            showStrikeRangePanel() {
+                document.getElementById('strikeRangePanel').style.display = 'block';
+            }
+            
+            hideStrikeRangePanel() {
+                document.getElementById('strikeRangePanel').style.display = 'none';
+            }
+            
+            showStrikesPanel() {
+                document.getElementById('strikesPanel').style.display = 'block';
+                document.getElementById('strikesPanel').classList.add('fade-in');
+            }
+            
+            hideStrikesPanel() {
+                document.getElementById('strikesPanel').style.display = 'none';
+            }
+            
+            showDataPanel() {
+                document.getElementById('dataPanel').style.display = 'block';
+                document.getElementById('dataPanel').classList.add('fade-in');
+            }
+            
+            hideDataPanel() {
+                document.getElementById('dataPanel').style.display = 'none';
+            }
+            
+            // === EXPIRY FUNCTIONALITY ===
+            renderExpiriesGrid() {
+                const grid = document.getElementById('expiryGrid');
+                const count = document.getElementById('selectedExpiriesCount');
+                
+                grid.innerHTML = '';
+                this.selectedExpiries = []; // Reset selection
+                
+                this.allExpiries.forEach(expiry => {
+                    const card = document.createElement('div');
+                    card.className = 'expiry-card';
+                    card.onclick = () => this.toggleExpiry(expiry, card);
+                    
+                    // Parse and format date
+                    const daysToExpiry = this.calculateDaysToExpiry(expiry);
+                    
+                    card.innerHTML = `
+                        <div class="expiry-date">${expiry}</div>
+                        <div class="expiry-label">${daysToExpiry} days</div>
+                    `;
+                    
+                    grid.appendChild(card);
+                });
+                
+                this.updateExpiriesCount();
+            }
+            
+            toggleExpiry(expiry, element) {
+                const index = this.selectedExpiries.indexOf(expiry);
+                
+                if (index > -1) {
+                    this.selectedExpiries.splice(index, 1);
+                    element.classList.remove('selected');
+                } else {
+                    this.selectedExpiries.push(expiry);
+                    element.classList.add('selected');
+                }
+                
+                this.updateExpiriesCount();
+                this.updateLoadButton();
+            }
+            
+            calculateDaysToExpiry(expiryStr) {
+                try {
+                    // Parse date format like "04DEC24"
+                    const year = parseInt('20' + expiryStr.slice(-2));
+                    const monthMap = {
+                        'JAN': 0, 'FEB': 1, 'MAR': 2, 'APR': 3, 'MAY': 4, 'JUN': 5,
+                        'JUL': 6, 'AUG': 7, 'SEP': 8, 'OCT': 9, 'NOV': 10, 'DEC': 11
+                    };
+                    const month = monthMap[expiryStr.slice(2, 5)];
+                    const day = parseInt(expiryStr.slice(0, 2));
+                    
+                    const expiryDate = new Date(year, month, day);
+                    const today = new Date();
+                    const diffTime = expiryDate - today;
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    
+                    return Math.max(0, diffDays);
+                } catch (e) {
+                    return 0;
+                }
+            }
+            
+            updateExpiriesCount() {
+                const count = document.getElementById('selectedExpiriesCount');
+                count.textContent = `${this.selectedExpiries.length} expiries selected`;
+            }
+            
+            updateLoadButton() {
+                const button = document.getElementById('loadDataBtn');
+                const canLoad = (this.userSelectedStrikes && this.userSelectedStrikes.length > 0) && 
+                               (this.selectedExpiries && this.selectedExpiries.length > 0);
+                
+                if (button) {
+                    button.disabled = !canLoad;
+                }
+            }
+            
+            // === DATA LOADING AND DISPLAY ===
+            async loadOptionsData() {
+                if (!this.userSelectedStrikes || this.userSelectedStrikes.length === 0 || !this.selectedExpiries || this.selectedExpiries.length === 0) {
+                    alert('Please select both strike prices and expiry dates');
+                    return;
+                }
+                
+                this.showDataLoading();
+                
+                try {
+                    console.log('Loading data for strikes:', this.userSelectedStrikes);
+                    console.log('Loading data for expiries:', this.selectedExpiries);
+                    
+                    const response = await fetch(`/api/options-data/${this.selectedExchange}/${this.selectedAsset}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            strikes: this.userSelectedStrikes,
+                            expiries: this.selectedExpiries,
+                            option_type: 'both'
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.error) {
+                        throw new Error(data.error);
+                    }
+                    
+                    this.optionsData = data.data || [];
+                    this.filteredData = [...this.optionsData]; // Initialize filtered data
+                    this.renderOptionsData();
+                    this.showDataPanel();
+                    this.hideDataLoading();
+                    
+                    // Reset filter to "both" when new data loads
+                    document.getElementById('optionTypeFilter').value = 'both';
+                    document.getElementById('optionTypeFilter').classList.remove('active');
+                    
+                    // Start auto-refresh after first successful data load
+                    this.startAutoRefresh();
+                    
+                    console.log(`✅ Loaded ${this.optionsData.length} options`);
+                    
+                } catch (error) {
+                    console.error('❌ Failed to load options data:', error);
+                    this.hideDataLoading();
+                    this.showNoDataMessage();
+                }
+            }
+            
+            renderOptionsData() {
+                const tbody = document.getElementById('dataTableBody');
+                const dataCount = document.getElementById('dataCount');
+                const lastUpdated = document.getElementById('lastUpdated');
+                
+                tbody.innerHTML = '';
+                
+                if (this.optionsData.length === 0) {
+                    this.showNoDataMessage();
+                    return;
+                }
+                
+                this.hideNoDataMessage();
+                
+                // Add table sorting functionality
+                this.addTableSorting();
+                
+                this.optionsData.forEach((option, index) => {
+                    const row = document.createElement('tr');
+                    row.setAttribute('role', 'row');
+                    row.style.animationDelay = `${index * 0.05}s`;
+                    
+                    // Parse option data
+                    const symbol = option.symbol || 'N/A';
+                    const parts = symbol.split('-');
+                    const strike = parts[2] || 'N/A';
+                    const expiry = parts[1] || 'N/A';
+                    const type = parts[3] === 'C' ? 'CALL' : 'PUT';
+                    const typeClass = type.toLowerCase();
+                    
+                    // Add row hover effects and data attributes for sorting
+                    row.setAttribute('data-symbol', symbol);
+                    row.setAttribute('data-strike', strike);
+                    row.setAttribute('data-type', type);
+                    row.setAttribute('data-price', option.markPrice || 0);
+                    
+                    row.innerHTML = `
+                        <td class="symbol-cell" role="gridcell">${symbol}</td>
+                        <td class="price-cell" role="gridcell">$${this.formatNumber(strike)}</td>
+                        <td role="gridcell">${expiry}</td>
+                        <td role="gridcell"><span class="option-${typeClass}">${type}</span></td>
+                        <td class="price-cell" role="gridcell">$${this.formatPrice(option.markPrice || 0)}</td>
+                        <td class="greek-cell" role="gridcell">${this.formatVolume(option.volume24h || 0)}</td>
+                        <td class="greek-cell" role="gridcell">${this.formatNumber(option.openInterest || 0)}</td>
+                        <td class="greek-cell" role="gridcell">${this.formatPercentage(option.impliedVolatility || 0)}</td>
+                        <td class="greek-cell" role="gridcell">${this.formatGreek(option.delta || 0)}</td>
+                        <td class="greek-cell" role="gridcell">${this.formatGreek(option.gamma || 0)}</td>
+                        <td class="greek-cell" role="gridcell">${this.formatGreek(option.theta || 0)}</td>
+                        <td class="greek-cell" role="gridcell">${this.formatGreek(option.vega || 0)}</td>
+                    `;
+                    
+                    tbody.appendChild(row);
+                });
+                
+                dataCount.textContent = `${this.optionsData.length}`;
+                lastUpdated.textContent = new Date().toLocaleTimeString();
+                
+                // Update market time in header
+                this.updateMarketTime();
+            }
+            
+            // === UTILITY FUNCTIONS ===
+            formatNumber(value) {
+                if (!value || isNaN(value)) return '0';
+                return Number(value).toLocaleString();
+            }
+            
+            formatPrice(value) {
+                if (!value || isNaN(value)) return '0.00';
+                return Number(value).toFixed(2);
+            }
+            
+            formatVolume(value) {
+                if (!value || isNaN(value)) return '0';
+                const num = Number(value);
+                if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+                if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+                return num.toString();
+            }
+            
+            formatPercentage(value) {
+                if (!value || isNaN(value)) return '0.00%';
+                return (Number(value) * 100).toFixed(2) + '%';
+            }
+            
+            formatGreek(value) {
+                if (!value || isNaN(value)) return '0.0000';
+                return Number(value).toFixed(4);
+            }
+            
+            // === EXPIRY ACTION METHODS ===
+            selectAllExpiries() {
+                this.selectedExpiries = [...this.allExpiries];
+                document.querySelectorAll('.expiry-card').forEach(card => {
+                    card.classList.add('selected');
+                });
+                this.updateExpiriesCount();
+                this.updateLoadButton();
+            }
+            
+            selectDefaultExpiries() {
+                this.selectedExpiries = this.allExpiries.slice(0, 3); // First 3 expiries
+                document.querySelectorAll('.expiry-card').forEach((card, index) => {
+                    if (index < 3) {
+                        card.classList.add('selected');
+                    } else {
+                        card.classList.remove('selected');
+                    }
+                });
+                this.updateExpiriesCount();
+                this.updateLoadButton();
+            }
+            
+            clearAllExpiries() {
+                this.selectedExpiries = [];
+                document.querySelectorAll('.expiry-card').forEach(card => {
+                    card.classList.remove('selected');
+                });
+                this.updateExpiriesCount();
+                this.updateLoadButton();
+            }
+            
+            // === AUTO-REFRESH FUNCTIONALITY ===
+            startAutoRefresh() {
+                if (this.isAutoRefreshEnabled) {
+                    return; // Already running
+                }
+                
+                this.isAutoRefreshEnabled = true;
+                
+                this.autoRefreshInterval = setInterval(() => {
+                    this.silentRefreshData();
+                }, 3000); // Refresh every 3 seconds
+                
+                console.log('🔄 Auto-refresh started (3 second intervals)');
+            }
+            
+            stopAutoRefresh() {
+                if (this.autoRefreshInterval) {
+                    clearInterval(this.autoRefreshInterval);
+                    this.autoRefreshInterval = null;
+                    this.isAutoRefreshEnabled = false;
+                    console.log('⏹️ Auto-refresh stopped');
+                }
+            }
+            
+            async silentRefreshData() {
+                // Only refresh if we have data to refresh and user isn't actively interacting
+                if (!this.userSelectedStrikes || this.userSelectedStrikes.length === 0 || 
+                    !this.selectedExpiries || this.selectedExpiries.length === 0 || 
+                    !this.optionsData || this.optionsData.length === 0) {
+                    return;
+                }
+                
+                try {
+                    // Silent refresh without loading indicators
+                    const response = await fetch(`/api/options-data/${this.selectedExchange}/${this.selectedAsset}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            strikes: this.userSelectedStrikes,
+                            expiries: this.selectedExpiries,
+                            option_type: 'both'
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.error) {
+                        console.warn('Silent refresh failed:', data.error);
+                        return;
+                    }
+                    
+                    // Update data silently
+                    this.optionsData = data.data || [];
+                    
+                    // Re-apply current filter
+                    const currentFilter = document.getElementById('optionTypeFilter').value;
+                    if (currentFilter && currentFilter !== 'both') {
+                        this.filterData();
+                    } else {
+                        this.filteredData = [...this.optionsData];
+                        this.renderOptionsData();
+                    }
+                    
+                    // Update timestamp silently
+                    const lastUpdated = document.getElementById('lastUpdated');
+                    if (lastUpdated) {
+                        lastUpdated.textContent = new Date().toLocaleTimeString();
+                    }
+                    
+                } catch (error) {
+                    console.warn('Silent refresh error:', error);
+                    // Don't show error to user, just log it
+                }
+            }
+            
+            // === DATA ACTIONS ===
+            refreshData() {
+                if (this.userSelectedStrikes && this.userSelectedStrikes.length > 0 && this.selectedExpiries && this.selectedExpiries.length > 0) {
+                    this.loadOptionsData();
+                }
+            }
+            
+            exportData() {
+                // Use filtered data if available, otherwise use all data
+                const dataToExport = this.filteredData && this.filteredData.length > 0 ? this.filteredData : this.optionsData;
+                
+                if (dataToExport.length === 0) {
+                    alert('No data to export');
+                    return;
+                }
+                
+                // Create CSV content
+                const headers = ['Symbol', 'Strike', 'Expiry', 'Type', 'Mark Price', 'Volume 24h', 'Open Interest', 'IV %', 'Delta', 'Gamma', 'Theta', 'Vega'];
+                const csvContent = [
+                    headers.join(','),
+                    ...dataToExport.map(option => {
+                        const parts = (option.symbol || '').split('-');
+                        return [
+                            option.symbol || '',
+                            parts[2] || '',
+                            parts[1] || '',
+                            parts[3] === 'C' ? 'CALL' : 'PUT',
+                            option.markPrice || 0,
+                            option.volume24h || 0,
+                            option.openInterest || 0,
+                            ((option.impliedVolatility || 0) * 100).toFixed(2),
+                            (option.delta || 0).toFixed(4),
+                            (option.gamma || 0).toFixed(4),
+                            (option.theta || 0).toFixed(4),
+                            (option.vega || 0).toFixed(4)
+                        ].join(',');
+                    })
+                ].join('\n');
+                
+                // Download CSV
+                const blob = new Blob([csvContent], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                
+                // Include filter info in filename
+                const filterType = document.getElementById('optionTypeFilter').value;
+                const filterSuffix = filterType === 'both' ? 'all' : filterType + 's';
+                a.download = `options-data-${this.selectedAsset}-${filterSuffix}-${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+                window.URL.revokeObjectURL(url);
+            }
+            
+            filterData() {
+                const filterSelect = document.getElementById('optionTypeFilter');
+                const filterType = filterSelect.value;
+                console.log('Filter applied:', filterType);
+                
+                // Add visual feedback for active filter
+                if (filterType === 'both') {
+                    filterSelect.classList.remove('active');
+                } else {
+                    filterSelect.classList.add('active');
+                }
+                
+                if (!this.optionsData || this.optionsData.length === 0) {
+                    return;
+                }
+                
+                // Filter the data based on option type
+                let filteredData = [...this.optionsData];
+                
+                if (filterType === 'call') {
+                    filteredData = this.optionsData.filter(option => {
+                        const parts = (option.symbol || '').split('-');
+                        return parts[3] === 'C';
+                    });
+                } else if (filterType === 'put') {
+                    filteredData = this.optionsData.filter(option => {
+                        const parts = (option.symbol || '').split('-');
+                        return parts[3] === 'P';
+                    });
+                }
+                // 'both' shows all data (no filtering needed)
+                
+                this.renderFilteredData(filteredData);
+                
+                // Update data count with filter info
+                const dataCount = document.getElementById('dataCount');
+                const filterText = filterType === 'both' ? 'all' : `${filterType}s only`;
+                dataCount.innerHTML = `
+                    <i class="fas fa-chart-bar"></i>
+                    ${filteredData.length} options (${filterText})
+                `;
+                
+                // Store filtered data for export
+                this.filteredData = filteredData;
+            }
+            
+            renderFilteredData(filteredData) {
+                const tbody = document.getElementById('dataTableBody');
+                tbody.innerHTML = '';
+                
+                if (filteredData.length === 0) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td colspan="12" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                            <i class="fas fa-filter"></i> No options match the current filter
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                    return;
+                }
+                
+                filteredData.forEach((option, index) => {
+                    const row = document.createElement('tr');
+                    row.style.animationDelay = `${index * 0.05}s`;
+                    
+                    // Parse option data
+                    const symbol = option.symbol || 'N/A';
+                    const parts = symbol.split('-');
+                    const strike = parts[2] || 'N/A';
+                    const expiry = parts[1] || 'N/A';
+                    const type = parts[3] === 'C' ? 'CALL' : 'PUT';
+                    const typeClass = type.toLowerCase();
+                    
+                    row.innerHTML = `
+                        <td>${symbol}</td>
+                        <td>$${this.formatNumber(strike)}</td>
+                        <td>${expiry}</td>
+                        <td><span class="option-${typeClass}">${type}</span></td>
+                        <td>$${this.formatPrice(option.markPrice || 0)}</td>
+                        <td>${this.formatVolume(option.volume24h || 0)}</td>
+                        <td>${this.formatNumber(option.openInterest || 0)}</td>
+                        <td>${this.formatPercentage(option.impliedVolatility || 0)}</td>
+                        <td>${this.formatGreek(option.delta || 0)}</td>
+                        <td>${this.formatGreek(option.gamma || 0)}</td>
+                        <td>${this.formatGreek(option.theta || 0)}</td>
+                        <td>${this.formatGreek(option.vega || 0)}</td>
+                    `;
+                    
+                    tbody.appendChild(row);
+                });
+            }
+            
+            // === UI STATE MANAGEMENT ===
+            showExpiryPanel() {
+                document.getElementById('expiryPanel').style.display = 'block';
+                document.getElementById('expiryPanel').classList.add('fade-in');
+            }
+            
+            hideExpiryPanel() {
+                document.getElementById('expiryPanel').style.display = 'none';
+            }
+            
+            showDataLoading() {
+                document.getElementById('dataLoading').style.display = 'flex';
+                document.getElementById('noDataMessage').style.display = 'none';
+            }
+            
+            hideDataLoading() {
+                document.getElementById('dataLoading').style.display = 'none';
+            }
+            
+            showNoDataMessage() {
+                document.getElementById('noDataMessage').style.display = 'block';
+                document.getElementById('dataLoading').style.display = 'none';
+            }
+            
+            hideNoDataMessage() {
+                document.getElementById('noDataMessage').style.display = 'none';
+            }
+
+            setupEventListeners() {
+                // Global dropdown functions
+                window.toggleDropdown = (type) => this.toggleDropdown(type);
+                window.applyStrikeRange = () => this.applyStrikeRange();
+                window.clearStrikeRange = () => this.clearStrikeRange();
+                
+                // Global expiry functions
+                window.selectAllExpiries = () => this.selectAllExpiries();
+                window.selectDefaultExpiries = () => this.selectDefaultExpiries();
+                window.clearAllExpiries = () => this.clearAllExpiries();
+                
+                // Global data functions
+                window.loadOptionsData = () => this.loadOptionsData();
+                window.refreshData = () => this.refreshData();
+                window.exportData = () => this.exportData();
+                window.filterData = () => this.filterData();
+            }
+
+            setupCompactViewToggle() {
+                const toggle = document.getElementById('compactToggle');
+                const body = document.body;
+                
+                toggle.addEventListener('click', () => {
+                    this.isCompactView = !this.isCompactView;
+                    body.classList.toggle('compact-view', this.isCompactView);
+                    
+                    const icon = toggle.querySelector('i');
+                    
+                    if (this.isCompactView) {
+                        toggle.classList.add('active');
+                        icon.className = 'fas fa-expand-alt';
+                        toggle.childNodes[1].textContent = ' Normal View';
+                    } else {
+                        toggle.classList.remove('active');
+                        icon.className = 'fas fa-compress-alt';
+                        toggle.childNodes[1].textContent = ' Compact View';
+                    }
+                    
+                    console.log('🔄 Compact view toggled:', this.isCompactView);
+                });
+            }
+            
+            updateConnectionStatus() {
+                fetch('/api/health')
+                    .then(response => response.json())
+                    .then(data => {
+                        const status = document.getElementById('connectionStatus');
+                        const statusDot = document.getElementById('statusDot');
+                        
+                        if (data.status === 'healthy') {
+                            status.textContent = 'Connected';
+                            status.style.color = 'var(--success-color)';
+                            statusDot.className = 'status-dot';
+                            statusDot.style.background = 'var(--success-color)';
+                        } else {
+                            status.textContent = 'Degraded';
+                            status.style.color = 'var(--warning-color)';
+                            statusDot.className = 'status-dot warning';
+                            statusDot.style.background = 'var(--warning-color)';
+                        }
+                    })
+                    .catch(() => {
+                        const status = document.getElementById('connectionStatus');
+                        const statusDot = document.getElementById('statusDot');
+                        status.textContent = 'Error';
+                        status.style.color = 'var(--danger-color)';
+                        statusDot.className = 'status-dot error';
+                        statusDot.style.background = 'var(--danger-color)';
+                    });
+            }
+        }
+        
+            // === NEW ENHANCED METHODS ===
+            
+            selectAllStrikes() {
+                this.userSelectedStrikes = [...this.selectedStrikes];
+                document.querySelectorAll('.strike-card').forEach(card => {
+                    card.classList.add('selected');
+                    const strike = parseFloat(card.querySelector('.strike-value').textContent.replace('$', '').replace(',', ''));
+                    card.setAttribute('aria-label', `Strike price ${strike} ${this.getStrikeType(strike)}, selected`);
+                });
+                this.updateLoadButton();
+                
+                const count = document.getElementById('strikesCount');
+                count.textContent = `${this.userSelectedStrikes.length} of ${this.selectedStrikes.length} strikes selected`;
+            }
+            
+            deselectAllStrikes() {
+                this.userSelectedStrikes = [];
+                document.querySelectorAll('.strike-card').forEach(card => {
+                    card.classList.remove('selected');
+                    const strike = parseFloat(card.querySelector('.strike-value').textContent.replace('$', '').replace(',', ''));
+                    card.setAttribute('aria-label', `Strike price ${strike} ${this.getStrikeType(strike)}, not selected`);
+                });
+                this.updateLoadButton();
+                
+                const count = document.getElementById('strikesCount');
+                count.textContent = `0 of ${this.selectedStrikes.length} strikes selected`;
+            }
+            
+            addTableSorting() {
+                // Add click handlers to sortable headers
+                document.querySelectorAll('.data-table th.sortable').forEach(header => {
+                    header.onclick = () => this.sortTable(header.dataset.sort, header);
+                });
+            }
+            
+            sortTable(column, headerElement) {
+                const tbody = document.getElementById('dataTableBody');
+                const rows = Array.from(tbody.querySelectorAll('tr'));
+                
+                // Remove existing sort classes
+                document.querySelectorAll('.data-table th').forEach(th => {
+                    th.classList.remove('sort-asc', 'sort-desc');
+                });
+                
+                // Determine sort direction
+                const isAscending = !headerElement.classList.contains('sort-asc');
+                headerElement.classList.add(isAscending ? 'sort-asc' : 'sort-desc');
+                
+                // Sort rows
+                rows.sort((a, b) => {
+                    let aVal, bVal;
+                    
+                    switch(column) {
+                        case 'symbol':
+                            aVal = a.dataset.symbol;
+                            bVal = b.dataset.symbol;
+                            break;
+                        case 'strike':
+                        case 'price':
+                            aVal = parseFloat(a.dataset[column === 'strike' ? 'strike' : 'price']);
+                            bVal = parseFloat(b.dataset[column === 'strike' ? 'strike' : 'price']);
+                            break;
+                        case 'type':
+                            aVal = a.dataset.type;
+                            bVal = b.dataset.type;
+                            break;
+                        default:
+                            return 0;
+                    }
+                    
+                    if (aVal < bVal) return isAscending ? -1 : 1;
+                    if (aVal > bVal) return isAscending ? 1 : -1;
+                    return 0;
+                });
+                
+                // Re-append sorted rows
+                rows.forEach(row => tbody.appendChild(row));
+            }
+            
+            updateMarketTime() {
+                const marketTimeElement = document.getElementById('marketTime');
+                if (marketTimeElement) {
+                    const now = new Date();
+                    const marketTime = now.toLocaleTimeString('en-US', { 
+                        timeZone: 'America/New_York',
+                        hour12: false 
+                    });
+                    marketTimeElement.textContent = `${marketTime} EST`;
+                }
+            }
+            
+            // Initialize market time update
+            init() {
+                console.log('🚀 Initializing Enhanced Clean Options Dashboard');
+                this.updateMarketTime();
+                setInterval(() => this.updateMarketTime(), 1000); // Update every second
+                
+                // Call parent init
+                this.loadExchanges();
+                this.setupEventListeners();
+                this.setupCompactViewToggle();
+                this.updateConnectionStatus();
+                
+                // Enhanced initialization
+                await this.loadExchanges();
+                this.setupEventListeners();
+                this.setupCompactViewToggle();
+                this.updateConnectionStatus();
+                this.setupKeyboardNavigation();
+                this.setupErrorHandling();
+                
+                // Set up periodic connection status updates
+                setInterval(() => this.updateConnectionStatus(), 30000); // Every 30 seconds
+            }
+            
+            // === ERROR HANDLING & VALIDATION ===
+            setupErrorHandling() {
+                // Global error handler for API calls
+                window.addEventListener('unhandledrejection', (event) => {
+                    console.error('Unhandled promise rejection:', event.reason);
+                    this.showErrorNotification('An unexpected error occurred. Please refresh the page.');
+                });
+                
+                // Network error detection
+                window.addEventListener('offline', () => {
+                    this.showErrorNotification('You are offline. Data may not be current.');
+                });
+                
+                window.addEventListener('online', () => {
+                    this.showSuccessNotification('Connection restored.');
+                    this.refreshData();
+                });
+            }
+            
+            setupKeyboardNavigation() {
+                // Enhanced keyboard navigation for the entire dashboard
+                document.addEventListener('keydown', (e) => {
+                    // Skip navigation (Alt + S)
+                    if (e.altKey && e.key === 's') {
+                        e.preventDefault();
+                        document.querySelector('.skip-link').focus();
+                    }
+                    
+                    // Quick refresh (F5 or Ctrl+R)
+                    if (e.key === 'F5' || (e.ctrlKey && e.key === 'r')) {
+                        e.preventDefault();
+                        this.refreshData();
+                    }
+                    
+                    // Export data (Ctrl+E)
+                    if (e.ctrlKey && e.key === 'e') {
+                        e.preventDefault();
+                        this.exportData();
+                    }
+                });
+            }
+            
+            showErrorNotification(message) {
+                const notification = document.createElement('div');
+                notification.className = 'error-state';
+                notification.innerHTML = `
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Error:</strong> ${message}
+                `;
+                notification.style.position = 'fixed';
+                notification.style.top = '20px';
+                notification.style.right = '20px';
+                notification.style.zIndex = '9999';
+                notification.style.maxWidth = '300px';
+                
+                document.body.appendChild(notification);
+                
+                // Auto-remove after 5 seconds
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 5000);
+            }
+            
+            showSuccessNotification(message) {
+                const notification = document.createElement('div');
+                notification.className = 'success-state';
+                notification.innerHTML = `
+                    <i class="fas fa-check-circle"></i>
+                    <strong>Success:</strong> ${message}
+                `;
+                notification.style.position = 'fixed';
+                notification.style.top = '20px';
+                notification.style.right = '20px';
+                notification.style.zIndex = '9999';
+                notification.style.maxWidth = '300px';
+                
+                document.body.appendChild(notification);
+                
+                // Auto-remove after 3 seconds
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 3000);
+            }
+        }
+        
+        // Initialize dashboard when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new OptionsDashboard();
+        });
+    </script>
+</body>
+</html>

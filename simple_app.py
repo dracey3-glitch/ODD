@@ -46,7 +46,7 @@ class SimpleRedisClient:
     
     def get_assets(self):
         if not self.redis_client:
-            return []
+            return ['BTC', 'ETH', 'SOL']
         
         try:
             keys = self.redis_client.keys('*')
