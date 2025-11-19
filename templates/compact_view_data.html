@@ -2044,28 +2044,28 @@ function populateDropdownOptions(type) {
     // Find ATM index
     const atmIndex = sortedStrikes.indexOf(atmStrike);
     
-    // Select 10 strikes around ATM (5 ITM, ATM, 4 OTM) or adjust if not enough
+    // Select 20 strikes around ATM (10 ITM, ATM, 9 OTM) or adjust if not enough
     let startIndex, endIndex;
     
-    if (sortedStrikes.length <= 10) {
-        // If we have 10 or fewer strikes, show all
+    if (sortedStrikes.length <= 20) {
+        // If we have 20 or fewer strikes, show all
         startIndex = 0;
         endIndex = sortedStrikes.length;
     } else {
         // Try to center around ATM
-        const halfRange = 5;
+        const halfRange = 10;
         startIndex = Math.max(0, atmIndex - halfRange);
-        endIndex = Math.min(sortedStrikes.length, startIndex + 10);
+        endIndex = Math.min(sortedStrikes.length, startIndex + 20);
         
         // Adjust if we're too close to the end
-        if (endIndex - startIndex < 10) {
-            startIndex = Math.max(0, endIndex - 10);
+        if (endIndex - startIndex < 20) {
+            startIndex = Math.max(0, endIndex - 20);
         }
     }
     
     const displayStrikes = sortedStrikes.slice(startIndex, endIndex);
     
-    console.log('DEBUG: Showing 10 strikes around ATM:', displayStrikes.length, 'strikes from index', startIndex, 'to', endIndex);
+    console.log('DEBUG: Showing 20 strikes around ATM:', displayStrikes.length, 'strikes from index', startIndex, 'to', endIndex);
     console.log('DEBUG: ATM strike:', atmStrike, 'at index:', atmIndex);
     
     displayStrikes.forEach((strike) => {
@@ -2080,19 +2080,11 @@ function populateDropdownOptions(type) {
             typeLabel = 'ATM';
         }
         
-        // Get premium data (placeholder for now - will be fetched from API)
-        const callPremium = getStrikePremium(strike, 'call');
-        const putPremium = getStrikePremium(strike, 'put');
-        
         const option = $(`
             <div class="dropdown-option ${strikeType}" onclick="selectStrike('${type}', ${strike})">
-                <div style="display: flex; align-items: center;">
+                <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
                     <span class="strike-value">${formatCurrency(strike)}</span>
                     <span class="strike-type-badge ${strikeType}">${typeLabel}</span>
-                </div>
-                <div style="display: flex; flex-direction: column; align-items: end;">
-                    <span class="premium-value">Call: ${callPremium}</span>
-                    <span class="premium-value">Put: ${putPremium}</span>
                 </div>
             </div>
         `);
@@ -2108,24 +2100,6 @@ function populateDropdownOptions(type) {
     }
 }
 
-function getStrikePremium(strike, optionType) {
-    // Placeholder premium calculation - replace with actual API data
-    const premium = strikePremiumData[`${strike}_${optionType}`];
-    if (premium) {
-        return formatCurrency(premium);
-    }
-    
-    // Fallback: estimate premium based on distance from ATM
-    const atmStrike = allAvailableStrikes.reduce((prev, curr) => 
-        Math.abs(curr - currentPrice) < Math.abs(prev - currentPrice) ? curr : prev
-    );
-    
-    const distance = Math.abs(strike - atmStrike);
-    const basePremium = currentPrice * 0.02; // 2% of underlying price
-    const estimatedPremium = Math.max(10, basePremium - (distance * 0.1));
-    
-    return formatCurrency(estimatedPremium);
-}
 
 function selectStrike(type, strike) {
     console.log('DEBUG: selectStrike called:', type, strike);
