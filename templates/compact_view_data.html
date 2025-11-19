@@ -1271,6 +1271,11 @@ function formatPercentage(value) {
     return value.toFixed(2) + '%';
 }
 
+function formatGreek(value) {
+    if (value === null || value === undefined || value === 0) return '-';
+    return parseFloat(value).toFixed(4);
+}
+
 // Load exchanges
 function loadExchanges() {
     showLoading();
@@ -1622,17 +1627,21 @@ function generateTableHeaders() {
     
     if (selectedOptionType === 'call' || selectedOptionType === 'both') {
         headerHtml += `
-            <th class="call-column" style="width: 20%;">Call Mark Price</th>
-            <th class="call-column" style="width: 15%;">Call OI</th>
-            <th class="call-column" style="width: 20%;">Call 24H Vol</th>
+            <th class="call-column" style="width: 15%;">Call Mark Price</th>
+            <th class="call-column" style="width: 10%;">Call Delta</th>
+            <th class="call-column" style="width: 10%;">Call Theta</th>
+            <th class="call-column" style="width: 12%;">Call OI</th>
+            <th class="call-column" style="width: 15%;">Call 24H Vol</th>
         `;
     }
     
     if (selectedOptionType === 'put' || selectedOptionType === 'both') {
         headerHtml += `
-            <th class="put-column" style="width: 20%;">Put Mark Price</th>
-            <th class="put-column" style="width: 15%;">Put OI</th>
-            <th class="put-column" style="width: 20%;">Put 24H Vol</th>
+            <th class="put-column" style="width: 15%;">Put Mark Price</th>
+            <th class="put-column" style="width: 10%;">Put Delta</th>
+            <th class="put-column" style="width: 10%;">Put Theta</th>
+            <th class="put-column" style="width: 12%;">Put OI</th>
+            <th class="put-column" style="width: 15%;">Put 24H Vol</th>
         `;
     }
     
@@ -1651,6 +1660,8 @@ function generateTableRow(item) {
     if (selectedOptionType === 'call' || selectedOptionType === 'both') {
         rowHtml += `
             <td class="call-column">${formatCurrency(item.call_mark_price)}</td>
+            <td class="call-column">${formatGreek(item.call_delta)}</td>
+            <td class="call-column">${formatGreek(item.call_theta)}</td>
             <td class="call-column">${formatNumber(item.call_open_interest)}</td>
             <td class="call-column">${formatNumber(item.call_volume)}</td>
         `;
@@ -1659,6 +1670,8 @@ function generateTableRow(item) {
     if (selectedOptionType === 'put' || selectedOptionType === 'both') {
         rowHtml += `
             <td class="put-column">${formatCurrency(item.put_mark_price)}</td>
+            <td class="put-column">${formatGreek(item.put_delta)}</td>
+            <td class="put-column">${formatGreek(item.put_theta)}</td>
             <td class="put-column">${formatNumber(item.put_open_interest)}</td>
             <td class="put-column">${formatNumber(item.put_volume)}</td>
         `;
